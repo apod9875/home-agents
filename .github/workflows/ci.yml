@@ -78,9 +78,9 @@ jobs:
           retention-days: 7
 
   # Builds the installer, installs it, and drives the installed app.
-  android-core:
+  android:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,9 +93,15 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('apps/android/**/*.gradle.kts', 'apps/android/gradle/**') }}
+      # :core tests run against the real server binary.
       - run: cargo build --locked -p ha-server
-      - run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew check --console=plain
+      - run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew check assembleDebug --console=plain
         working-directory: apps/android
+      - uses: actions/upload-artifact@cf430e03f1f23d56cb9f56a3151e057ccad1f0c6 # v7.0.2
+        with:
+          name: home-agents-apk
+          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
   windows-app:
     runs-on: windows-latest

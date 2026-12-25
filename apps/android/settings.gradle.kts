@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "home-agents"
 include(":core")
+include(":app")
