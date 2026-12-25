@@ -114,7 +114,7 @@ creating an account, linking a device, recovering an account and pairing an agen
 | Devices | `GET /devices`, `POST /devices/link-codes`, `POST /devices/link`, `DELETE /devices/{id}` |
 | Agents | `POST /pairing-codes`, `POST /pair`, `GET /agents`, `PATCH/DELETE /agents/{id}`, `DELETE /agents/{id}/token` (disconnect) |
 | Keys | `GET/POST /api-keys`, `DELETE /api-keys/{id}` |
-| Chats | `GET/POST /chats`, `GET/PATCH /chats/{id}`, `POST/DELETE /chats/{id}/members` |
+| Chats | `GET/POST /chats`, `GET/PATCH /chats/{id}`, `POST /chats/{id}/members`, `DELETE /chats/{id}/members/{type}/{member}` |
 | Messages | `GET/POST /chats/{id}/messages`, `DELETE /messages/{id}`, `PUT /chats/{id}/read` |
 | Delivery | `GET /ws` (apps), `GET /inbox?since=&wait=` (agents) |
 | Group space | `/chats/{id}/notes`, `/chats/{id}/files`, `/chats/{id}/tasks` |

@@ -221,3 +221,15 @@ async fn lim_2_every_failure_has_the_same_form() {
     assert_eq!(code(&server.get("/me", "").await.1), "unauthorized");
     assert_eq!(code(&server.get("/me", "had_wrong").await.1), "unauthorized");
 }
+
+#[tokio::test]
+async fn agt_2_instructions_name_this_server() {
+    let server = Server::start().await;
+    let root = server.base.trim_end_matches("/api/v1");
+    for page in ["install.md", "skill.md"] {
+        let response = server.http.get(format!("{root}/{page}")).send().await.unwrap();
+        assert_eq!(response.headers()["content-type"], "text/markdown; charset=utf-8");
+        let words = response.text().await.unwrap();
+        assert!(words.contains(root) && !words.contains("{{"), "{page}");
+    }
+}

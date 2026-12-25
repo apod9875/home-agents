@@ -1,0 +1,117 @@
+//! Runs the real `ha` program against a real server.
+
+use std::{net::SocketAddr, path::Path, process::Output, time::Duration};
+
+use ha_client::Client;
+use ha_protocol::{Chat, ChatKind, CreateAccount, CreateChat, MemberRef, MemberType, SendMessage};
+use serde_json::Value;
+use tokio::{process::Command, time::timeout};
+
+async fn start(folder: &Path) -> String {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    let config = ha_server::Config::new(folder.join("server.sqlite"), address.clone());
+    let app = ha_server::build(config).await.unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await.unwrap();
+    });
+    address
+}
+
+async fn ha(folder: &Path, arguments: &[&str]) -> Output {
+    let run = Command::new(env!("CARGO_BIN_EXE_ha"))
+        .args(arguments)
+        .env("HA_CONFIG_DIR", folder.join("config"))
+        .env_remove("HA_SERVER")
+        .env_remove("HA_TOKEN")
+        .env_remove("HA_PROFILE")
+        .kill_on_drop(true)
+        .output();
+    timeout(Duration::from_secs(20), run).await.expect("ha finishes in time").unwrap()
+}
+
+fn stdout(output: &Output) -> String {
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    String::from_utf8(output.stdout.clone()).unwrap()
+}
+
+/// First launch, then an agent paired with the command from the setup message.
+async fn paired(folder: &Path) -> (Client, Chat) {
+    let server = start(folder).await;
+    let session = Client::new(&server, None).unwrap().create_account(&CreateAccount::default()).await.unwrap();
+    let owner = Client::new(&server, Some(session.token)).unwrap();
+    let code = owner.new_pairing_code().await.unwrap().code;
+    let arguments = ["pair", &code, "--server", &server, "--name", "Builder", "--kind", "codex", "--json"];
+    let agent: Value = serde_json::from_str(&stdout(&ha(folder, &arguments).await)).unwrap();
+    let member = MemberRef { kind: MemberType::Agent, id: agent["id"].as_str().unwrap().into() };
+    let chat = CreateChat { kind: ChatKind::Direct, name: None, members: vec![member] };
+    let chat = owner.create_chat(&chat).await.unwrap();
+    (owner, chat)
+}
+
+fn words(text: &str) -> SendMessage {
+    SendMessage { text: text.into(), ..SendMessage::default() }
+}
+
+#[tokio::test]
+async fn agt_7_pair_read_and_send_with_the_command() {
+    let folder = tempfile::tempdir().unwrap();
+    let (owner, chat) = paired(folder.path()).await;
+    assert!(stdout(&ha(folder.path(), &["me"]).await).starts_with("Builder (codex)"));
+
+    let again = ha(folder.path(), &["pair", "0000-0000", "--server", "http://127.0.0.1:1", "--name", "x"]).await;
+    assert!(!again.status.success());
+    assert!(String::from_utf8_lossy(&again.stderr).contains("already saved"));
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let saved = std::fs::metadata(folder.path().join("config/default.json")).unwrap();
+        assert_eq!(saved.permissions().mode() & 0o777, 0o600, "only this user can read the token");
+    }
+
+    owner.send_message(&chat.id, &words("Are you there?")).await.unwrap();
+    let inbox: Value = serde_json::from_str(&stdout(&ha(folder.path(), &["inbox", "--json"]).await)).unwrap();
+    assert_eq!(inbox["items"][0]["message"]["text"], "Are you there?");
+    let cursor = inbox["cursor"].to_string();
+    assert!(stdout(&ha(folder.path(), &["inbox", "--since", &cursor]).await).contains("Nothing new"));
+
+    stdout(&ha(folder.path(), &["send", &chat.id, "Yes, ready."]).await);
+    let page = owner.history(&chat.id, None, 10).await.unwrap();
+    assert_eq!(page.messages.last().unwrap().text, "Yes, ready.");
+    assert!(stdout(&ha(folder.path(), &["history", &chat.id]).await).contains("Builder: Yes, ready."));
+}
+
+#[tokio::test]
+async fn wak_2_listen_runs_a_local_program_and_sends_its_answer() {
+    let folder = tempfile::tempdir().unwrap();
+    let (owner, chat) = paired(folder.path()).await;
+    // The text looks like a shell command. It must arrive as plain text.
+    let question = "$(echo hacked) `echo hacked` ; echo hacked";
+    let sent = owner.send_message(&chat.id, &words(question)).await.unwrap();
+
+    #[cfg(unix)]
+    let program = ["cat"].as_slice();
+    #[cfg(windows)]
+    let program = ["findstr", "/n", ".*"].as_slice();
+    let arguments = [["listen", "--once", "--context", "0", "--"].as_slice(), program].concat();
+    stdout(&ha(folder.path(), &arguments).await);
+
+    let page = owner.history(&chat.id, None, 10).await.unwrap();
+    let reply = page.messages.last().unwrap();
+    assert_eq!(reply.sender.name, "Builder");
+    assert_eq!(reply.reply_to.as_ref(), Some(&sent.message.id));
+    assert!(reply.text.contains(question), "{}", reply.text);
+    let inbox: Value = serde_json::from_str(&stdout(&ha(folder.path(), &["inbox", "--json"]).await)).unwrap();
+    assert_eq!(inbox["items"].as_array().unwrap().len(), 0, "the answered message is confirmed");
+}
+
+#[tokio::test]
+async fn listen_sends_nothing_when_the_program_fails() {
+    let folder = tempfile::tempdir().unwrap();
+    let (owner, chat) = paired(folder.path()).await;
+    owner.send_message(&chat.id, &words("Hello")).await.unwrap();
+    let output = ha(folder.path(), &["listen", "--once", "--", "no-such-program-here"]).await;
+    assert!(String::from_utf8_lossy(&output.stderr).contains("couldn't start"));
+    assert_eq!(owner.history(&chat.id, None, 10).await.unwrap().messages.len(), 1);
+}

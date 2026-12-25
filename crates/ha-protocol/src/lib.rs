@@ -335,6 +335,8 @@ impl Reason {
 pub struct InboxItem {
     pub cursor: i64,
     pub reason: String,
+    /// Sent by the agent's owner, or by another agent of the same owner.
+    pub from_owner: bool,
     pub message: Message,
     pub chat_kind: ChatKind,
     pub chat_name: Option<String>,

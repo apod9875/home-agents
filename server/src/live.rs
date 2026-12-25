@@ -181,11 +181,25 @@ pub async fn inbox(
     }
 }
 
+#[derive(sqlx::FromRow)]
+struct DeliveryRow {
+    cursor: i64,
+    message_seq: i64,
+    reason: String,
+    kind: String,
+    chat_name: Option<String>,
+    style: String,
+    from_owner: bool,
+}
+
 async fn pending(state: &AppState, agent_id: &str, after: i64) -> ApiResult<Vec<InboxItem>> {
     let mut db = state.db.acquire().await?;
-    let rows: Vec<(i64, i64, String, String, Option<String>, String)> = sqlx::query_as(
-        "SELECT d.seq, d.message_seq, d.reason, c.kind, c.name, c.style FROM deliveries d \
+    let rows: Vec<DeliveryRow> = sqlx::query_as(
+        "SELECT d.seq AS cursor, d.message_seq, d.reason, c.kind, c.name AS chat_name, c.style, \
+           me.account_id = COALESCE(other.account_id, m.sender_id) AS from_owner FROM deliveries d \
+         JOIN agents me ON me.id = d.agent_id \
          JOIN messages m ON m.seq = d.message_seq JOIN chats c ON c.id = m.chat_id \
+         LEFT JOIN agents other ON m.sender_type = 'agent' AND other.id = m.sender_id \
          WHERE d.agent_id = ? AND d.seq > ? ORDER BY d.seq LIMIT ?",
     )
     .bind(agent_id)
@@ -194,14 +208,15 @@ async fn pending(state: &AppState, agent_id: &str, after: i64) -> ApiResult<Vec<
     .fetch_all(&mut *db)
     .await?;
     let mut items = Vec::with_capacity(rows.len());
-    for (cursor, message_seq, reason, kind, chat_name, style) in rows {
+    for row in rows {
         items.push(InboxItem {
-            cursor,
-            reason,
-            message: messages::by_seq(&mut db, message_seq).await?,
-            chat_kind: chats::chat_kind(&kind),
-            chat_name,
-            style: chats::parse_style(&style)?,
+            cursor: row.cursor,
+            reason: row.reason,
+            from_owner: row.from_owner,
+            message: messages::by_seq(&mut db, row.message_seq).await?,
+            chat_kind: chats::chat_kind(&row.kind),
+            chat_name: row.chat_name,
+            style: chats::parse_style(&row.style)?,
         });
     }
     Ok(items)

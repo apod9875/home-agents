@@ -83,6 +83,7 @@ async fn msg_1_7_8_direct_chat_is_live_in_both_directions() {
     });
     assert!(started.elapsed() < Duration::from_secs(5), "the waiting inbox answers at once");
     assert_eq!(inbox["items"][0]["reason"], "direct");
+    assert_eq!(inbox["items"][0]["fromOwner"], true);
     assert_eq!(inbox["items"][0]["message"]["text"], "Hello **there**");
     assert_eq!(next_event(&mut app).await.unwrap()["message"]["text"], "Hello **there**");
 

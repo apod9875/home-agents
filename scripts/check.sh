@@ -22,10 +22,11 @@ if cargo test --locked --workspace --no-run -j "$jobs" >"$logs/build" 2>&1; then
   names=(unit)
   cargo test --locked --workspace --lib --bins >"$logs/unit" 2>&1 &
   pids=($!)
-  for file in server/tests/*.rs; do
+  for file in server/tests/*.rs crates/*/tests/*.rs; do
     name=$(basename "$file" .rs)
+    folder=$(dirname "$(dirname "$file")")
     names+=("$name")
-    cargo test --locked -p ha-server --test "$name" >"$logs/$name" 2>&1 &
+    cargo test --locked --manifest-path "$folder/Cargo.toml" --test "$name" >"$logs/$name" 2>&1 &
     pids+=($!)
   done
   for i in "${!pids[@]}"; do

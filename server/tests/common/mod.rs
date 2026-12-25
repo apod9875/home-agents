@@ -6,7 +6,7 @@ use std::net::SocketAddr;
 use ha_server::Config;
 use reqwest::{Method, StatusCode};
 use serde_json::{Value, json};
-use sqlx::{Connection, SqliteConnection};
+use sqlx::{Connection, SqliteConnection, sqlite::SqliteConnectOptions};
 
 pub struct Server {
     pub base: String,
@@ -85,9 +85,8 @@ impl Server {
     }
 
     pub async fn database(&self) -> SqliteConnection {
-        SqliteConnection::connect(&format!("sqlite://{}", self.folder.path().join("test.sqlite").display()))
-            .await
-            .unwrap()
+        let options = SqliteConnectOptions::new().filename(self.folder.path().join("test.sqlite"));
+        SqliteConnection::connect_with(&options).await.unwrap()
     }
 }
 

@@ -20,7 +20,7 @@ use std::{
 
 use axum::{
     Router,
-    http::StatusCode,
+    http::{StatusCode, header::CONTENT_TYPE},
     routing::{delete, get, patch, post, put},
 };
 use sqlx::{
@@ -126,8 +126,15 @@ pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
         .route("/inbox", get(live::inbox))
         .route("/ws", get(live::socket));
 
+    let guide = |text: &str| {
+        let text = text.replace("{{SERVER}}", &state.public_url);
+        get(move || async move { ([(CONTENT_TYPE, "text/markdown; charset=utf-8")], text) })
+    };
+
     Ok(Router::new()
         .nest("/api/v1", api)
+        .route("/install.md", guide(include_str!("../../agent/install.md")))
+        .route("/skill.md", guide(include_str!("../../agent/skill.md")))
         .route("/healthz", get(|| async { "ok" }))
         .fallback(|| async { ApiError::not_found("Address") })
         .method_not_allowed_fallback(|| async {
