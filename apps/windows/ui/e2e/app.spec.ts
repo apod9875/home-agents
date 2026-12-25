@@ -179,8 +179,10 @@ test("messages that don't load say so, and can be asked for again", async ({ pag
   await page.getByRole("button", { name: /Harbour/ }).click();
   await expect(page.getByRole("heading", { name: "The messages didn't load" })).toBeVisible();
   await expect(page.getByText("No messages yet")).toHaveCount(0);
+  // A live event can load them first. Then there is no button left, and the key does nothing.
+  await page.getByRole("button", { name: "Try again" }).focus();
   broken = false;
-  await page.getByRole("button", { name: "Try again" }).click();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("log").getByText("The boat is here")).toBeVisible();
 });
 

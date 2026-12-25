@@ -22,7 +22,10 @@ uuid = { version = "1.30", features = ["v7"] }
 
 [dev-dependencies]
 futures-util = "0.3"
+ha-protocol = { workspace = true, features = ["schema"] }
+jsonschema = { version = "0.67.0", default-features = false }
 rmcp = { version = "3.17", default-features = false, features = ["client", "transport-streamable-http-client-reqwest"] }
+schemars = "1.2.3"
 tempfile.workspace = true
 tokio-tungstenite = "0.30"
 

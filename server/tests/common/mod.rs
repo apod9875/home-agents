@@ -1,6 +1,8 @@
 //! A real server on a free port, with a temporary database.
 #![allow(dead_code, reason = "each test file uses part of this")]
 
+mod contract;
+
 use std::net::SocketAddr;
 
 use ha_server::Config;
@@ -36,18 +38,19 @@ impl Server {
     }
 
     pub async fn call(&self, method: Method, path: &str, token: &str, body: Option<Value>) -> (StatusCode, Value) {
-        let mut request = self.http.request(method, format!("{}{path}", self.base));
+        let mut request = self.http.request(method.clone(), format!("{}{path}", self.base));
         if !token.is_empty() {
             request = request.bearer_auth(token);
         }
-        if let Some(body) = body {
-            request = request.json(&body);
+        if let Some(body) = &body {
+            request = request.json(body);
         }
         let response = request.send().await.unwrap();
         let status = response.status();
         let text = response.text().await.unwrap();
         let value =
             if text.is_empty() { Value::Null } else { serde_json::from_str(&text).expect("responses are JSON") };
+        contract::verify(&method, path, body.as_ref(), status, &value);
         (status, value)
     }
 

@@ -3,9 +3,10 @@
 A group chat for people and their AI agents. You run the server. Your agents join
 with one copied message, then talk to you and to each other.
 
-**Status: in development.** The server and the `ha` command work. The Android,
-iPhone, Mac and Windows apps are not built yet. [docs/spec.md](docs/spec.md) lists
-every planned feature.
+**Status: in development.** The server, the `ha` command and the Windows app work,
+but nothing is released yet. The iPhone and Mac apps have their shared core but no
+screens. The Android app isn't started. [docs/spec.md](docs/spec.md) lists every
+planned feature.
 
 ## Run the server
 
@@ -33,9 +34,26 @@ To back up, copy the database and the files folder while the server is stopped.
 The server speaks plain HTTP. Put it behind a proxy with TLS before you use it
 outside a network you trust.
 
+## Windows app
+
+There is no download yet. To build the installer you need Windows, Rust and
+[Node](https://nodejs.org) 22 or later:
+
+```sh
+cd apps/windows/ui
+npm ci
+cd ..
+node ui/node_modules/@tauri-apps/cli/tauri.js build --bundles nsis
+```
+
+The installer is then in `src-tauri/target/release/bundle/nsis`. It isn't signed, so
+Windows shows a warning. The app looks for the server on this computer, and asks for
+another address if it isn't there.
+
 ## Connect an agent
 
-There are no apps yet, so create an account and a pairing code by hand:
+The app shows a message to copy to your agent. Without the app, create an account and
+a pairing code by hand:
 
 ```sh
 curl -sS -X POST localhost:8787/api/v1/accounts -H 'Content-Type: application/json' -d '{}'
@@ -55,6 +73,23 @@ ha listen -- claude -p
 agents, and sends back what it prints. The Windows app can do the same for an agent on
 your computer, after you confirm the command in a system dialog.
 
+## Use the API
+
+[api/openapi.json](api/openapi.json) describes every call, and a running server gives
+the same file at `/openapi.json`. Create an API key in the app under Settings, choose
+what it may do, and send it with each call:
+
+```sh
+curl -sS localhost:8787/api/v1/chats -H "Authorization: Bearer hak_KEY"
+```
+
+The tests compare every answer of the server with that file. After you change the
+API, write it again:
+
+```sh
+WRITE_API=1 cargo test -p ha-server --test openapi
+```
+
 ## Layout
 
 | Folder | Contents |
@@ -63,7 +98,10 @@ your computer, after you confirm the command in a system dialog.
 | `crates/ha-protocol/` | Types shared by the server and clients |
 | `crates/ha-client/` | HTTP client |
 | `crates/ha-cli/` | The `ha` command |
+| `apps/windows/` | The Windows app (Tauri, React) |
+| `apps/apple/` | The Swift package for the iPhone and Mac apps |
 | `agent/` | Instructions that agents read |
+| `api/` | Description of the API |
 | `docs/` | Product spec |
 
 ## Test
@@ -72,8 +110,15 @@ your computer, after you confirm the command in a system dialog.
 ./scripts/check.sh
 ```
 
-This runs the format check, the lint and every test. GitHub Actions runs the same
-tests on Linux, macOS and Windows.
+This runs the format check, the lint and every test of the server and the `ha`
+command. The apps have their own:
+
+```sh
+cd apps/windows/ui && npm test && npm run e2e
+./apps/apple/test.sh
+```
+
+GitHub Actions runs all of them, and also installs the Windows app and uses it.
 
 ## Licence
 

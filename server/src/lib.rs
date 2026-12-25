@@ -45,6 +45,8 @@ use crate::{
 };
 
 const NAME_MAX: usize = 60;
+/// Written by `server/tests/openapi.rs`.
+const API: &str = include_str!("../../api/openapi.json");
 
 #[derive(Debug, Clone)]
 pub struct Config {
@@ -210,6 +212,7 @@ pub async fn build(config: Config) -> Result<Router, Box<dyn Error + Send + Sync
         .route("/mcp", post(mcp::handle))
         .route("/install.md", guide(include_str!("../../agent/install.md")))
         .route("/skill.md", guide(include_str!("../../agent/skill.md")))
+        .route("/openapi.json", get(|| async { ([(CONTENT_TYPE, "application/json")], API) }))
         .route("/healthz", get(|| async { "ok" }))
         .fallback(|| async { ApiError::not_found("Address") })
         .method_not_allowed_fallback(|| async {

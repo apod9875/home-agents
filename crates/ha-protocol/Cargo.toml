@@ -5,7 +5,12 @@ edition.workspace = true
 publish.workspace = true
 license-file.workspace = true
 
+[features]
+# Describes the types for api/openapi.json.
+schema = ["dep:schemars"]
+
 [dependencies]
+schemars = { version = "1.2.3", optional = true }
 serde.workspace = true
 
 [lints]
