@@ -155,10 +155,15 @@ fn open_window(app: &tauri::App) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
     #[cfg(windows)]
     let window = if windows_version::OsVersion::current().build >= 22_000 {
-        use tauri::window::{Effect, EffectsBuilder};
-        window.transparent(true).effects(EffectsBuilder::new().effect(Effect::Mica).build()).initialization_script(
-            "addEventListener('DOMContentLoaded', () => { document.documentElement.dataset.mica = ''; });",
-        )
+        use tauri::window::{Color, Effect, EffectsBuilder};
+        window
+            .transparent(true)
+            // Windows shows the tint only where the window is painted black. Unpainted, it is white.
+            .background_color(Color(0, 0, 0, 0))
+            .effects(EffectsBuilder::new().effect(Effect::Mica).build())
+            .initialization_script(
+                "addEventListener('DOMContentLoaded', () => { document.documentElement.dataset.mica = ''; });",
+            )
     } else {
         window
     };

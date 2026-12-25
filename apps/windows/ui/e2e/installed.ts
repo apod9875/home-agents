@@ -14,6 +14,13 @@ const ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
 const [program = "", pictures = "pictures"] = process.argv.slice(2);
 mkdirSync(pictures, { recursive: true });
 
+const SCREEN = `
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $picture = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+  [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+  $picture.Save($env:PICTURE)`;
+
 async function driver(method: string, path: string, body?: unknown): Promise<any> {
   const response = await fetch(DRIVER + path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
   const { value } = (await response.json()) as { value: any };
@@ -68,6 +75,8 @@ class App {
 
   async picture(name: string): Promise<void> {
     writeFileSync(join(pictures, `${name}.png`), Buffer.from(await driver("GET", `${this.path}/screenshot`), "base64"));
+    // The picture above has only the page. This one also has the window and what shows through it.
+    execFileSync("powershell", ["-NoProfile", "-Command", SCREEN], { env: { ...process.env, PICTURE: join(pictures, `${name}-screen.png`) } });
   }
 }
 

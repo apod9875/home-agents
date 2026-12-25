@@ -456,7 +456,7 @@ The floor is WCAG 2.2 AA: 4.5 to 1 for text, 3 to 1 for the edges of controls an
 
 A problem message always sits on `glass-solid` under its wash, wherever it appears. Straight on the ground it would fall under 4.5.
 
-**Open: contrast over Windows 11 Mica.** With Mica the ground is 72% opaque and the desktop tints it. None of these figures cover that, and the finish review didn't either.
+**Over Windows 11 Mica** the ground is 72% opaque, so what is behind the window counts. In the installed app that was a plain `#F3F3F3` in light and `#242424` in dark, also with Windows' transparency effects off. There `ink-soft` has 6.11 and 5.83, and `copper-deep` 6.05 and 6.19. They stay above 5 for anything between `#B4B4B4` and white in light, and up to `#505050` in dark. The test machine doesn't tint Mica with the wallpaper, so the tint itself has not been seen yet.
 
 ## Typography
 
@@ -494,7 +494,7 @@ To carry this over, set Archivo's `wdth` axis to 84, or 80 on faces, and `wght` 
 
 **The Columns Rule.** Times, counts, code and table cells use figures of equal width, so numbers line up.
 
-**Open: text fit with Segoe UI Variable.** The review pictures show a different system face. Whether every label and ticket still fits in Segoe UI Variable has not been checked.
+**Segoe UI Variable** was checked in the installed app on the first screen, the form for a local agent and a chat, and everything fits. The other screens were reviewed only with a different system face.
 
 ## Layout
 
