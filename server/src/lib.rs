@@ -17,6 +17,7 @@ mod space;
 mod styles;
 mod uploads;
 mod wake;
+mod work;
 
 use std::{
     error::Error,
@@ -173,6 +174,7 @@ pub async fn build(config: Config) -> Result<Router, Box<dyn Error + Send + Sync
         .route("/chats/{id}/members/{type}/{member}", delete(chats::remove_member))
         .route("/chats/{id}/messages", get(messages::history).post(messages::send))
         .route("/chats/{id}/read", put(messages::mark_read))
+        .route("/chats/{id}/work", get(work::list))
         .route("/messages/{id}", delete(messages::recall))
         .route("/chats/{id}/notes", get(space::list_notes).post(space::create_note))
         .route("/chats/{id}/notes/{note}", patch(space::update_note).delete(space::delete_note))

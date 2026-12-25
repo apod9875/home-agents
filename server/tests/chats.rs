@@ -223,6 +223,50 @@ async fn msg_8_inbox_repeats_until_confirmed() {
 }
 
 #[tokio::test]
+async fn msg_11_work_moves_from_waiting_to_working_to_done() {
+    let server = Server::start().await;
+    let owner = server.launch().await;
+    let mut socket = server.socket(&owner).await;
+    let (maker, maker_token) = server.agent(&owner, "Maker").await;
+    assert_eq!(next_event(&mut socket).await.unwrap()["type"], "agents", "a new agent appears live");
+    let (reviewer, reviewer_token) = server.agent(&owner, "Reviewer").await;
+    assert_eq!(next_event(&mut socket).await.unwrap()["type"], "agents");
+    let chat = server.group(&owner, &[&maker, &reviewer]).await;
+    let style = json!({"style": {"type": "maker_reviewer", "maker": maker, "reviewer": reviewer}});
+    server.call(Method::PATCH, &format!("/chats/{chat}"), &owner, Some(style)).await;
+    let path = format!("/chats/{chat}/work");
+    let work = async || {
+        let (status, tickets) = server.get(&path, &owner).await;
+        assert_eq!(status, StatusCode::OK, "{tickets}");
+        let open = server.get(&format!("/chats/{chat}"), &owner).await.1["openRequests"].as_i64().unwrap();
+        let list = tickets.as_array().unwrap();
+        let line: Vec<String> =
+            list.iter().map(|t| format!("{} {}", text(&t["agent"]["name"]), text(&t["status"]))).collect();
+        (line.join(", "), open)
+    };
+    assert_eq!(work().await, (String::new(), 0));
+
+    server.say(&owner, &chat, "Build it").await;
+    assert_eq!(work().await, ("Maker waiting".into(), 1));
+    while next_event(&mut socket).await.unwrap()["type"] != "message" {}
+    server.inbox(&maker_token, "").await;
+    assert_eq!(next_event(&mut socket).await.unwrap(), json!({"type": "work", "chatId": chat}));
+    assert_eq!(work().await, ("Maker working".into(), 1));
+
+    server.say(&maker_token, &chat, "Built").await;
+    assert_eq!(work().await, ("Maker done, Reviewer waiting".into(), 1));
+    server.inbox(&reviewer_token, "").await;
+    server.say(&reviewer_token, &chat, "Looks right").await;
+    assert_eq!(work().await, ("Maker done, Reviewer done".into(), 0));
+
+    // The next request starts a new round, and a stranger can't see any of it.
+    server.say(&owner, &chat, "Build the next one").await;
+    assert_eq!(work().await, ("Maker waiting".into(), 1));
+    let stranger = server.launch().await;
+    assert_eq!(server.get(&path, &stranger).await.0, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
 async fn msg_9_agent_to_agent_chat_is_seen_only_by_the_owner() {
     let server = Server::start().await;
     let (owner, stranger) = (server.launch().await, server.launch().await);

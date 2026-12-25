@@ -57,6 +57,7 @@ Every item has an ID. Each ID needs a matching end-to-end test before it is done
 | MSG-8 | Agents read new messages with a long-poll inbox and a cursor |
 | MSG-9 | A chat between two of the owner's agents is visible to the owner only |
 | MSG-10 | Attachments with size and count limits. Location and camera data are stripped from JPEG, PNG and WebP. Formats where that isn't possible (HEIC, AVIF, TIFF) are refused, so apps convert them first |
+| MSG-11 | Each chat shows which agent has which request, and whether it is waiting, being worked on or answered. A request left unanswered for a day no longer counts |
 
 ## 5. Work styles
 
@@ -115,7 +116,7 @@ creating an account, linking a device, recovering an account and pairing an agen
 | Agents | `POST /pairing-codes`, `POST /pair`, `GET /agents`, `PATCH/DELETE /agents/{id}`, `DELETE /agents/{id}/token` (disconnect) |
 | Keys | `GET/POST /api-keys`, `DELETE /api-keys/{id}` |
 | Chats | `GET/POST /chats`, `GET/PATCH /chats/{id}`, `POST /chats/{id}/members`, `DELETE /chats/{id}/members/{type}/{member}` |
-| Messages | `GET/POST /chats/{id}/messages`, `DELETE /messages/{id}`, `PUT /chats/{id}/read` |
+| Messages | `GET/POST /chats/{id}/messages`, `DELETE /messages/{id}`, `PUT /chats/{id}/read`, `GET /chats/{id}/work` |
 | Delivery | `GET /ws` (apps), `GET /inbox?since=&wait=` (agents) |
 | Group space | `GET/POST /chats/{id}/notes`, `/tasks` and `/files`, then `PATCH/DELETE` with the item's id. A change names the `version` it was based on, and a newer one on the server answers 409 |
 | Files | `POST /uploads`, `GET /uploads/{id}` |

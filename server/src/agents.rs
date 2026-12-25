@@ -7,7 +7,7 @@ use axum::{
     extract::{ConnectInfo, Path, State},
     http::StatusCode,
 };
-use ha_protocol::{Agent, Pair, Paired, PairingCode, UpdateAgent};
+use ha_protocol::{Agent, Event, Pair, Paired, PairingCode, UpdateAgent};
 use sqlx::SqliteConnection;
 
 use crate::{
@@ -156,6 +156,7 @@ pub async fn pair(
     };
     let agent = load(&mut tx, &id).await?;
     tx.commit().await?;
+    state.bus.event(vec![account_id], vec![], &Event::Agents);
     Ok((StatusCode::CREATED, Json(Paired { agent, token })))
 }
 
@@ -195,6 +196,7 @@ pub async fn update(
     if updated == 0 {
         return Err(ApiError::not_found("Agent"));
     }
+    state.bus.event(vec![account_id.to_owned()], vec![], &Event::Agents);
     Ok(Json(load(&mut db, &id).await?))
 }
 
@@ -216,6 +218,7 @@ pub async fn disconnect(
         return Err(ApiError::not_found("Agent"));
     }
     state.bus.revoked(&id);
+    state.bus.event(vec![account_id.to_owned()], vec![], &Event::Agents);
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -238,5 +241,6 @@ pub async fn remove(State(state): State<AppState>, who: Principal, Path(id): Pat
     chats::leave_all_groups(&mut tx, &id).await?;
     tx.commit().await?;
     state.bus.revoked(&id);
+    state.bus.event(vec![account_id.to_owned()], vec![], &Event::Agents);
     Ok(StatusCode::NO_CONTENT)
 }

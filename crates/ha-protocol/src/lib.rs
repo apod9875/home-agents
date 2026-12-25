@@ -233,6 +233,8 @@ pub struct Chat {
     pub last_message: Option<Message>,
     pub unread: i64,
     pub read_seq: i64,
+    /// Agents that still have a request to answer.
+    pub open_requests: i64,
     pub created_at: i64,
 }
 
@@ -380,6 +382,32 @@ pub struct Inbox {
     pub cursor: i64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TicketStatus {
+    /// The agent hasn't received the request yet.
+    Waiting,
+    /// The agent received it and hasn't answered.
+    Working,
+    Done,
+}
+
+/// The newest request one agent was notified of in a chat.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Ticket {
+    pub agent: Member,
+    pub message_id: String,
+    /// How the request starts.
+    pub text: String,
+    pub reason: String,
+    pub status: TicketStatus,
+    pub asked_at: i64,
+    pub read_at: Option<i64>,
+    pub answered_at: Option<i64>,
+    pub answer_id: Option<String>,
+}
+
 /// Sent to apps over the WebSocket.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", rename_all_fields = "camelCase")]
@@ -407,6 +435,12 @@ pub enum Event {
     Space {
         chat_id: String,
     },
+    /// An agent received a request. Load the chat's work again.
+    Work {
+        chat_id: String,
+    },
+    /// One of the person's agents was connected, changed or removed. Load them again.
+    Agents,
     /// Events were missed. Load everything again.
     Resync,
 }

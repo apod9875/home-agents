@@ -24,7 +24,7 @@ use crate::{
     auth::Principal,
     chats,
     error::{ApiError, ApiResult},
-    messages,
+    messages, work,
 };
 
 const INBOX_WAIT_MAX_SECS: u64 = 25;
@@ -165,6 +165,7 @@ pub async fn inbox(
         let items = pending(&state, agent_id, start).await?;
         if !items.is_empty() || Instant::now() >= deadline {
             let cursor = items.last().map_or(start, |item| item.cursor);
+            work::received(&state, agent_id, start, cursor).await?;
             return Ok(Json(Inbox { items, cursor }));
         }
         loop {

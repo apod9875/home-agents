@@ -13,7 +13,7 @@ use crate::{
     auth::Principal,
     clean_name, clean_text,
     error::{ApiError, ApiResult, Body},
-    friends, messages, new_id, now_ms, styles,
+    friends, messages, new_id, now_ms, styles, work,
 };
 
 const GROUP_MAX: usize = 50;
@@ -135,9 +135,10 @@ async fn load(db: &mut SqliteConnection, chat_id: &str, who: &MemberRef) -> ApiR
         owner_id,
         style: parse_style(&style)?,
         members: members(&mut *db, chat_id).await?,
-        last_message: messages::last(db, chat_id).await?,
+        last_message: messages::last(&mut *db, chat_id).await?,
         unread,
         read_seq,
+        open_requests: work::open(db, chat_id).await?,
         created_at,
     })
 }
