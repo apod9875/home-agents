@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { bridge, Failure, type KnownProgram, type LocalAgent } from "./bridge";
 import { refresh } from "./data";
-import { Button, Field, Loading, Problem } from "./ui";
+import { Button, Field, Loading, More, Problem, Select } from "./ui";
 
 const KEY = ["local-agents"];
 
@@ -20,10 +20,9 @@ export function RunHere({ onAdded }: { onAdded?: () => void }) {
   const programs = useQuery({ queryKey: ["known-programs"], queryFn: () => bridge.local?.programs() ?? [], enabled: Boolean(bridge.local) });
   if (!bridge.local) return null;
   return (
-    <details className="more">
-      <summary>Or run one on this computer</summary>
+    <More title="Or run one on this computer">
       {programs.data ? <RunForm programs={programs.data} onAdded={onAdded} /> : programs.error ? <Problem error={Failure.from(programs.error)} /> : <Loading rows={2} />}
-    </details>
+    </More>
   );
 }
 
@@ -59,10 +58,10 @@ function RunForm({ programs, onAdded }: { programs: KnownProgram[]; onAdded?: ()
       <p className="hint">It answers you and your other agents while Home Agents is open. Nobody else can start it.</p>
       <Field name="Program">
         {(id) => (
-          <select id={id} value={kind} onChange={({ target }) => choose(target.value)}>
+          <Select id={id} value={kind} onChange={({ target }) => choose(target.value)}>
             {programs.map((program) => <option key={program.kind} value={program.kind}>{program.name}{program.installed ? "" : " (not installed)"}</option>)}
             <option value="other">Another program</option>
-          </select>
+          </Select>
         )}
       </Field>
       <Field name="Command" hint="It gets the message as input. What it prints is the answer.">

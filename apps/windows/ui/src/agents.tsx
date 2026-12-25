@@ -6,7 +6,7 @@ import { useAgents, useChange } from "./data";
 import { LocalSettings, RunHere, useLocalAgents } from "./local";
 import { useSession } from "./session";
 import type { Agent, Chat, PairingCode, SavedWake, Wake } from "./types";
-import { Button, Confirm, CopyButton, Empty, Face, Field, Loading, Problem, Sheet, useNow } from "./ui";
+import { Button, Confirm, CopyButton, Empty, Face, Field, Loading, More, Problem, Select, Sheet, useNow } from "./ui";
 import { ago, kindName } from "./words";
 
 const AWAY_MS = 5 * 60_000;
@@ -201,21 +201,20 @@ function WakeForm({ path, wake, error }: { path: string[]; wake: Wake | null; er
   const remove = useChange<void>(() => ({ method: "DELETE", path }), [path]);
   const test = useChange<void, { ok: boolean; detail: string }>(() => ({ method: "POST", path: [...path, "test"] }));
   return (
-    <details className="more" open={Boolean(secret) || undefined}>
-      <summary>Wake it with a webhook {wake && <small>On, used {wake.usedToday} of {wake.dailyCap} today</small>}</summary>
+    <More title="Wake it with a webhook" note={wake ? `On, used ${wake.usedToday} of ${wake.dailyCap} today` : undefined} open={Boolean(secret)}>
       <form onSubmit={(event) => { event.preventDefault(); save.mutate(undefined, { onSuccess: (saved) => setSecret(saved.secret) }); }}>
         <p className="hint">For an agent that runs on a server. It gets a signed call when someone mentions it, so it doesn't have to keep checking.</p>
         <Field name="Address">{(id) => <input id={id} type="url" required placeholder="https://" value={url} onChange={({ target }) => setUrl(target.value)} />}</Field>
         <Field name="Most calls in a day">{(id) => <input id={id} type="number" min={1} max={10_000} required value={dailyCap} onChange={({ target }) => setDailyCap(target.valueAsNumber || 1)} />}</Field>
         <Field name="Also check in" hint="Wakes the agent on a schedule, even without a message.">
           {(id, hint) => (
-            <select id={id} aria-describedby={hint} value={checkin} onChange={({ target }) => setCheckin(target.value)}>
+            <Select id={id} aria-describedby={hint} value={checkin} onChange={({ target }) => setCheckin(target.value)}>
               <option value="">Never</option>
               <option value="60">Every hour</option>
               <option value="360">Every 6 hours</option>
               <option value="1440">Every day</option>
               {checkin && !["60", "360", "1440"].includes(checkin) && <option value={checkin}>Every {checkin} minutes</option>}
-            </select>
+            </Select>
           )}
         </Field>
         <label className="check"><input type="checkbox" checked={allowOthers} onChange={({ target }) => setAllowOthers(target.checked)} /> Friends can wake it too</label>
@@ -233,6 +232,6 @@ function WakeForm({ path, wake, error }: { path: string[]; wake: Wake | null; er
           {(wake || save.data) && <Button look="quiet" busy={remove.isPending} onClick={() => remove.mutate()}>Turn off</Button>}
         </div>
       </form>
-    </details>
+    </More>
   );
 }

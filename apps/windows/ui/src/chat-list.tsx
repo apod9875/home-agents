@@ -4,7 +4,7 @@ import { useChats } from "./data";
 import { NewChat } from "./new-chat";
 import { useMe, useSession } from "./session";
 import type { Chat, Message } from "./types";
-import { Face, IconButton, Loading, Problem } from "./ui";
+import { Faces, IconButton, Loading, Problem } from "./ui";
 import { chatName, when } from "./words";
 import { Failure } from "./bridge";
 
@@ -41,9 +41,7 @@ function Row({ chat }: { chat: Chat }) {
   return (
     <li>
       <button type="button" className="chat-row" aria-current={view === "chats" && current === chat.id ? "true" : undefined} onClick={() => openChat(chat.id)}>
-        <span className="faces" data-count={Math.min(others.length, 3)}>
-          {others.slice(0, 3).map((member) => <Face key={member.id} member={member} size={others.length > 1 ? "s" : "m"} />)}
-        </span>
+        <Faces members={others} />
         <span className="chat-row-text">
           <span className="chat-row-top">
             <strong dir="auto">{chatName(chat, me)}</strong>
@@ -51,7 +49,7 @@ function Row({ chat }: { chat: Chat }) {
           </span>
           <span className="chat-row-bottom">
             <span dir="auto">{last ? preview(last, me, chat.kind === "group") : "No messages yet"}</span>
-            {chat.openRequests > 0 && <span className="open-work" title="Agents with work to answer">{chat.openRequests} at work</span>}
+            {chat.openRequests > 0 && <span className="open-work" title="Agents that still have to answer">{chat.openRequests} pending</span>}
             {chat.unread > 0 && <span className="count" aria-label={`${chat.unread} unread`}>{chat.unread > 99 ? "99+" : chat.unread}</span>}
           </span>
         </span>

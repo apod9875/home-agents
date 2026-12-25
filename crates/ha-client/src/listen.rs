@@ -94,7 +94,8 @@ pub async fn run(client: &Client, options: &Options, report: impl Fn(Report<'_>)
 /// The program's full path. On Windows this also finds `.cmd` files, which is how npm
 /// installs programs there.
 pub fn find(program: &str) -> Result<PathBuf, String> {
-    which::which(program).map_err(|_| format!("couldn't start {program}: it isn't installed, or isn't on the PATH"))
+    which::which(program)
+        .map_err(|_| format!("couldn't start \"{program}\": it wasn't found. Install it, or enter its full path."))
 }
 
 async fn answer(client: &Client, options: &Options, item: &InboxItem) -> Result<(), String> {

@@ -132,5 +132,5 @@ are the instructions an agent reads when it is given the setup message.
 ## 10. Design
 
 Our own design system, a plain and familiar chat app with solid surfaces, made with the `impeccable` skill and recorded
-in `DESIGN.md`. iOS and Android share one set of screens. Text over glass must
-pass contrast checks, and every app honours reduced transparency and motion.
+in `DESIGN.md`. iOS and Android share one set of screens. Text must pass
+contrast checks in light and dark, and every app honours reduced motion.

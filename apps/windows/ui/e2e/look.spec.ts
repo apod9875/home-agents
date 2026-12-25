@@ -91,6 +91,7 @@ for (const { name, scheme, width, height } of VIEWS) {
     await call("POST", `/chats/${release}/tasks`, token, { title: "Fix the installer warning text", assignee: { type: "agent", id: builder.id } });
     const done = await call("POST", `/chats/${release}/tasks`, token, { title: "Compare sizes with 0.1", assignee: { type: "agent", id: checker.id } });
     await call("PATCH", `/chats/${release}/tasks/${done.id}`, token, { version: done.version, status: "done" });
+    await call("POST", `/chats/${release}/notes`, token, { title: "Release notes", body: "Startup is faster, and the installer explains its warning. Arabic follows." });
     await call("POST", `/chats/${release}/messages`, invite.token, { text: "@Checker which laptops did you test on?" });
     await call("POST", `/chats/${release}/messages`, invite.token, { text: "@Writer add Arabic notes too, please" });
     await writer.receive();
@@ -105,7 +106,18 @@ for (const { name, scheme, width, height } of VIEWS) {
     await page.getByRole("tab", { name: "Tasks" }).click();
     await page.getByRole("button", { name: "Fix the installer warning text", exact: true }).waitFor();
     await shot("tasks");
+    await page.getByRole("tab", { name: "Notes" }).click();
+    await page.getByRole("button", { name: /Release notes/ }).waitFor();
+    await shot("notes");
+    await page.getByRole("tab", { name: "Files" }).click();
+    await page.getByRole("complementary").getByText("startup-times.png").waitFor();
+    await shot("files");
     await page.getByRole("button", { name: "Hide details" }).click();
+    await page.getByRole("article").last().hover();
+    await shot("hover");
+    await page.getByRole("button", { name: "New chat" }).click();
+    await shot("new-chat");
+    await page.keyboard.press("Escape");
     await page.getByRole("combobox", { name: "Message" }).pressSequentially("Thanks! @");
     await shot("mention");
     await page.locator(".thread").evaluate((element) => element.scrollTo(0, 0));

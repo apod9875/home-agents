@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { bridge, Failure, type Opened } from "./bridge";
 import { useApiKeys, useChange, useDevices } from "./data";
 import { useSession } from "./session";
@@ -15,7 +15,15 @@ const SCOPES = [
 ];
 
 export function Settings() {
-  const { opened, reopen } = useSession();
+  const { opened, reopen, update } = useSession();
+  // Another device may have changed the account. A recovery key never goes away, so an answer
+  // from before it was made must not hide it. Without an answer, what is known stays.
+  useEffect(() => {
+    bridge.api<{ account: Account }>("GET", ["me"]).then(
+      ({ account }) => update({ name: account.name, ...(account.hasRecoveryKey && { hasRecoveryKey: true }) }),
+      () => {},
+    );
+  }, [update]);
   return (
     <main className="page settings">
       <header><h1>Settings</h1></header>
@@ -44,11 +52,12 @@ function Part({ title, about, children }: { title: string; about?: string; child
 
 function Name() {
   const { opened, reopen } = useSession();
-  const [name, setName] = useState(opened.account.name);
+  const [typed, setName] = useState<string | null>(null);
+  const name = typed ?? opened.account.name;
   const save = useChange<void, Account>(() => ({ method: "PATCH", path: ["me"], body: { name } }));
   return (
     <Part title="Your name" about="Your friends and agents see this name.">
-      <form className="inline" onSubmit={(event) => { event.preventDefault(); save.mutate(undefined, { onSuccess: (account) => reopen({ ...opened, account }) }); }}>
+      <form className="inline" onSubmit={(event) => { event.preventDefault(); save.mutate(undefined, { onSuccess: (account) => { setName(null); reopen({ ...opened, account }); } }); }}>
         <Field name="Name">{(id) => <input id={id} value={name} required maxLength={60} onChange={({ target }) => setName(target.value)} />}</Field>
         <Button type="submit" disabled={name.trim() === opened.account.name} busy={save.isPending}>Save</Button>
       </form>

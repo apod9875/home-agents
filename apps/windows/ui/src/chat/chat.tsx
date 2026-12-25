@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useChange, useChats, useMessages, useWork } from "../data";
 import { useMe } from "../session";
 import type { MarkRead, Message } from "../types";
-import { Button, Empty, Face, IconButton, Loading, Problem } from "../ui";
+import { Button, Empty, Faces, IconButton, Loading, Problem } from "../ui";
 import { chatName, STYLES, whoAnswers } from "../words";
 import { Composer } from "./composer";
 import { Details } from "./details";
@@ -55,9 +55,7 @@ export function ChatView({ id }: { id: string }) {
       <div className="conversation">
         <div className="chat-top">
           <header>
-            <span className="faces" data-count={Math.min(others.length, 3)}>
-              {others.slice(0, 3).map((member) => <Face key={member.id} member={member} size="s" />)}
-            </span>
+            <Faces members={others} />
             <div>
               <h1 dir="auto">{chatName(chat, me)}</h1>
               <p>{chat.kind === "group" ? `${STYLES[chat.style.type].name}, ${chat.members.length} members` : watching ? "Your agents talking to each other" : "Direct chat"}</p>

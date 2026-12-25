@@ -166,6 +166,12 @@ test("keys, a second device and the recovery key", async ({ page, browser }) => 
   await other.getByRole("textbox", { name: "Device code or recovery key" }).fill(recovery);
   await other.getByRole("button", { name: "Open that account" }).click();
   await expect(other.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Sara");
+  await other.getByRole("textbox", { name: "Name", exact: true }).fill("Sara K");
+  await other.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(other.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "Agents", exact: true }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Sara K");
 });
 
 test("messages that don't load say so, and can be asked for again", async ({ page }) => {

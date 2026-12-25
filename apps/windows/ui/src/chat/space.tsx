@@ -4,7 +4,7 @@ import { bridge, Failure } from "../bridge";
 import { useChange, useFiles, useNotes, useTasks } from "../data";
 import { useMe } from "../session";
 import type { Chat, Note, SharedFile, Task, TaskStatus } from "../types";
-import { Button, Confirm, Empty, Face, Field, IconButton, Loading, Problem, Sheet } from "../ui";
+import { Button, Confirm, Empty, Face, Field, IconButton, Loading, Problem, Select, Sheet } from "../ui";
 import { when } from "../words";
 import { Files } from "./files";
 import { Markdown } from "./markdown";
@@ -31,10 +31,10 @@ export function SharedTasks({ chat }: { chat: Chat }) {
         <Field name="New task">{(id) => <input id={id} value={title} required maxLength={200} onChange={({ target }) => setTitle(target.value)} />}</Field>
         <Field name="For">
           {(id) => (
-            <select id={id} value={assignee} onChange={({ target }) => setAssignee(target.value)}>
+            <Select id={id} value={assignee} onChange={({ target }) => setAssignee(target.value)}>
               <option value="">Anyone</option>
               {chat.members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
-            </select>
+            </Select>
           )}
         </Field>
         <Button type="submit" busy={add.isPending}>Add task</Button>
@@ -46,9 +46,9 @@ export function SharedTasks({ chat }: { chat: Chat }) {
           <li key={task.id} className={task.status}>
             <button type="button" className="task-title" dir="auto" onClick={() => setOpen(task)}>{task.title}</button>
             <span className="task-line">
-              <select aria-label={`Status of ${task.title}`} value={task.status} onChange={({ target }) => move.mutate({ task, status: target.value as TaskStatus })}>
+              <Select aria-label={`Status of ${task.title}`} value={task.status} onChange={({ target }) => move.mutate({ task, status: target.value as TaskStatus })}>
                 {Object.entries(STATUS).map(([status, name]) => <option key={status} value={status}>{name}</option>)}
-              </select>
+              </Select>
               {task.assignee && <><Face member={task.assignee} size="s" /><span dir="auto">{task.assignee.name}</span></>}
             </span>
           </li>

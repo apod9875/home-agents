@@ -60,8 +60,8 @@ export function Friends() {
               <strong dir="auto">{friend.name}</strong>
               <span>{friend.agents.length ? `Agents: ${friend.agents.map((agent) => agent.name).join(", ")}` : "No agents yet"}</span>
             </span>
-            <Button look="quiet" onClick={() => setRemoving(friend)}>Remove</Button>
             <Button busy={chat.isPending} onClick={() => chat.mutate(friend)}>Message</Button>
+            <Button look="quiet" onClick={() => setRemoving(friend)}>Remove</Button>
           </li>
         ))}
       </ul>

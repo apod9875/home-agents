@@ -4,7 +4,7 @@ import { useAgents, useChange } from "../data";
 import { PickMembers, toRefs, useContacts } from "../new-chat";
 import { useMe, useSession } from "../session";
 import type { Chat, Member, Style } from "../types";
-import { Button, Confirm, Face, Field, IconButton, Problem, Sheet } from "../ui";
+import { Button, Confirm, Face, Field, IconButton, Problem, Select, Sheet } from "../ui";
 import { STYLES } from "../words";
 import { SharedFiles, SharedNotes, SharedTasks } from "./space";
 
@@ -61,7 +61,8 @@ function About({ chat }: { chat: Chat }) {
   });
   const group = chat.kind === "group";
   // Anyone can leave or take their own agents out. Only the owner can remove others.
-  const mayRemove = (member: Member) => (member.id === me ? !owner : owner || agents.some((agent) => agent.id === member.id));
+  const own = (member: Member) => agents.some((agent) => agent.id === member.id);
+  const mayRemove = (member: Member) => (member.id === me ? !owner : owner || own(member));
   return (
     <>
       {group && owner && (
@@ -81,7 +82,7 @@ function About({ chat }: { chat: Chat }) {
             <li key={member.id}>
               <Face member={member} size="s" />
               <span dir="auto">{member.name}{member.id === me && " (you)"}</span>
-              {member.id !== me && <Button look="quiet" onClick={() => setReporting(member)}>Report</Button>}
+              {member.id !== me && !own(member) && <Button look="quiet" onClick={() => setReporting(member)}>Report</Button>}
               {group && mayRemove(member) && (
                 <Button look="quiet" onClick={() => setRemoving(member)}>{member.id === me ? "Leave" : "Remove"}</Button>
               )}
@@ -128,9 +129,9 @@ function WorkStyle({ chat, editable }: { chat: Chat; editable: boolean }) {
   const Agent = ({ name, value, onChange }: { name: string; value: string; onChange: (id: string) => void }) => (
     <Field name={name}>
       {(id) => (
-        <select id={id} value={value} disabled={!editable} onChange={({ target }) => onChange(target.value)}>
+        <Select id={id} value={value} disabled={!editable} onChange={({ target }) => onChange(target.value)}>
           {agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
-        </select>
+        </Select>
       )}
     </Field>
   );
@@ -138,9 +139,9 @@ function WorkStyle({ chat, editable }: { chat: Chat; editable: boolean }) {
     <form onSubmit={(event) => { event.preventDefault(); save.mutate(style); }}>
       <Field name="Work style" hint={STYLES[style.type].about}>
         {(id, hint) => (
-          <select id={id} aria-describedby={hint} value={style.type} disabled={!editable} onChange={({ target }) => setStyle(target.value === chat.style.type ? chat.style : start(target.value as Style["type"]))}>
+          <Select id={id} aria-describedby={hint} value={style.type} disabled={!editable} onChange={({ target }) => setStyle(target.value === chat.style.type ? chat.style : start(target.value as Style["type"]))}>
             {Object.entries(STYLES).map(([type, { name }]) => <option key={type} value={type}>{name}</option>)}
-          </select>
+          </Select>
         )}
       </Field>
       {agents.length < needs ? <p className="hint">This style needs {needs === 1 ? "an agent" : "two agents"} in the group.</p> : (

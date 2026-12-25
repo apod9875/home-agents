@@ -4,7 +4,7 @@
   --ground: light-dark(oklch(1 0 0), oklch(0.205 0.012 212));
   --side: light-dark(oklch(0.972 0.006 205), oklch(0.24 0.014 212));
   --raised: light-dark(oklch(1 0 0), oklch(0.27 0.015 212));
-  --bar: light-dark(oklch(0.335 0.056 205), oklch(0.165 0.022 208));
+  --bar: light-dark(oklch(0.335 0.056 205), oklch(0.295 0.048 205));
   --on-bar: oklch(0.965 0.01 200);
   --ink: light-dark(oklch(0.235 0.018 215), oklch(0.945 0.006 205));
   --ink-soft: light-dark(oklch(0.465 0.02 212), oklch(0.765 0.014 208));
@@ -119,12 +119,13 @@ nav .count { position: absolute; top: 3px; inset-inline-end: 6px; background: va
 }
 .face.agent { border-radius: 9px; }
 .face.person { border-radius: 50%; }
+.face.xs { width: 19px; height: 19px; font-size: 11px; }
+.face.xs.agent { border-radius: 5px; }
 .face.s { width: 24px; height: 24px; font-size: 10.5px; }
 .face.s.agent { border-radius: 6px; }
 .face.l { width: 44px; height: 44px; font-size: 16px; }
 .face.l.agent { border-radius: 11px; }
 .faces { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; width: 40px; flex: none; }
-.faces:is([data-count="2"], [data-count="3"]) .face { width: 19px; height: 19px; font-size: 8.5px; }
 
 /* ---- Buttons and fields ---- */
 .button {
@@ -150,12 +151,15 @@ nav .count { position: absolute; top: 3px; inset-inline-end: 6px; background: va
 .link { padding: 0; border: 0; background: none; color: var(--accent-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.field label, legend { font-weight: 600; font-size: 13px; }
+.field label, legend { padding: 0; font-weight: 600; font-size: 13px; }
 input:not([type="checkbox"]), textarea, select {
   width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--field-line); border-radius: var(--round-small);
   background: var(--raised); -webkit-user-select: text; user-select: text;
 }
 textarea { resize: vertical; }
+.select { position: relative; display: grid; align-items: center; }
+.select select { appearance: none; padding-inline-end: 32px; text-overflow: ellipsis; }
+.select svg { position: absolute; inset-inline-end: 10px; width: 16px; height: 16px; color: var(--ink-soft); pointer-events: none; }
 select option { background: var(--raised); color: var(--ink); }
 input:disabled, select:disabled, textarea:read-only { opacity: 0.7; }
 ::placeholder { color: var(--ink-soft); opacity: 1; }
@@ -265,7 +269,7 @@ form:not(.inline) > .button { align-self: flex-start; }
 .files li { display: grid; gap: 6px; max-width: 100%; }
 .files img, .picture-space { max-width: min(380px, 100%); max-height: 300px; border-radius: 10px; }
 .picture-space { display: block; width: 240px; height: 160px; background: var(--hover); }
-.file { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; padding: 5px 11px; border: 1px solid var(--line); border-radius: var(--round-small); background: var(--raised); color: var(--ink); }
+.file { display: flex; align-items: center; gap: 8px; justify-self: start; max-width: 100%; min-height: 36px; padding: 5px 11px; border: 1px solid var(--line); border-radius: var(--round-small); background: var(--raised); color: var(--ink); }
 .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file small { color: var(--ink-soft); flex: none; }
 
@@ -305,8 +309,8 @@ form:not(.inline) > .button { align-self: flex-start; }
 .members li, .order li { display: flex; align-items: center; gap: 9px; min-height: 36px; }
 .members li > span:not(.face), .order li > span:not(.face) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* One in every row, so they stay in the background. */
-.members .button.quiet { padding-inline: 7px; color: var(--ink-soft); font-weight: 500; }
-.members .button.quiet:hover:not(:disabled) { color: var(--ink); }
+:is(.members, .cards, .lines) .button.quiet { padding-inline: 7px; color: var(--ink-soft); font-weight: 500; }
+:is(.members, .cards, .lines) .button.quiet:hover:not(:disabled) { color: var(--ink); }
 .order { counter-reset: turn; }
 .order li::before { counter-increment: turn; content: counter(turn); width: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .tasks li { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -314,7 +318,9 @@ form:not(.inline) > .button { align-self: flex-start; }
 .task-title:hover { text-decoration: underline; text-underline-offset: 2px; }
 .tasks .done .task-title { color: var(--ink-soft); text-decoration: line-through; }
 .task-line { display: flex; align-items: center; gap: 7px; font-size: 13px; }
-.task-line select { width: auto; min-height: 28px; padding: 2px 6px; margin-inline-end: auto; }
+.task-line .select { margin-inline-end: auto; }
+.task-line select { width: auto; min-height: 28px; padding-block: 2px; padding-inline: 8px 28px; }
+.task-line .select svg { inset-inline-end: 8px; }
 .notes li + li { border-top: 1px solid var(--line); }
 .notes button { display: grid; gap: 2px; width: 100%; padding: 10px 6px; border: 0; border-radius: 8px; background: none; text-align: start; }
 .notes button:hover { background: var(--hover); }
@@ -343,6 +349,7 @@ button.card:hover { background: linear-gradient(var(--hover), var(--hover)), var
 .settings section { padding-top: 20px; border-top: 1px solid var(--line); }
 .settings section > p { max-width: 62ch; color: var(--ink-soft); }
 .settings form:not(.inline) { max-width: 420px; }
+.settings .inline:has(> .button) { grid-template-columns: minmax(0, 420px) auto; justify-content: start; }
 .empty { display: grid; justify-items: center; gap: 8px; max-width: 42ch; margin: 28px auto; text-align: center; }
 .empty p:not(.problem) { color: var(--ink-soft); }
 .panel { display: grid; gap: 14px; justify-items: start; width: min(500px, 100%); padding: 24px; border: 1px solid var(--line); border-radius: var(--round); background: var(--raised); }
@@ -372,7 +379,11 @@ button.card:hover { background: linear-gradient(var(--hover), var(--hover)), var
 .pick label:hover { background: var(--hover); }
 .more summary { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--accent-deep); font-weight: 600; }
 .more summary small { font-weight: 400; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary > svg { margin-inline: -3px; transition: rotate 150ms var(--ease); }
 .more[open] summary { margin-bottom: 8px; }
+.more[open] summary > svg { rotate: 90deg; }
+[dir="rtl"] .more:not([open]) summary > svg { rotate: 180deg; }
 .panel > .more { width: 100%; padding-top: 8px; border-top: 1px solid var(--line); }
 .command { font-family: var(--mono); font-size: 13px; }
 .folder { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -384,19 +395,23 @@ button.card:hover { background: linear-gradient(var(--hover), var(--hover)), var
 /* ---- Smaller windows and system settings ---- */
 @media (width < 1040px) {
   .chat[data-details] { grid-template-columns: minmax(0, 1fr); }
-  .details { position: absolute; inset-block: 0; inset-inline-end: 0; width: 312px; z-index: 5; box-shadow: 0 0 24px var(--shade); }
+  .details { position: absolute; inset-block: 0; inset-inline-end: 0; width: 312px; z-index: 5; box-shadow: -10px 0 24px -10px var(--shade); }
+  [dir="rtl"] .details { box-shadow: 10px 0 24px -10px var(--shade); }
   .details > header .icon-button { display: grid; }
   .chat[data-details] .chat-top header .icon-button { visibility: hidden; }
 }
 @media (width < 860px) {
-  .shell { grid-template-columns: 292px minmax(0, 1fr); }
+  .shell { grid-template-columns: 304px minmax(0, 1fr); }
+  /* There is no room for both, so the details take the place of the conversation. */
+  .details { width: 100%; border: 0; box-shadow: none !important; }
+  .chat[data-details] .conversation { visibility: hidden; }
   .page { padding-inline: 14px; }
 }
 @media (prefers-contrast: more) {
   :root { --ink-soft: var(--ink); --line: var(--field-line); }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   /* Without the fading ring, the message you came to keeps a still one. */
   .message:focus .message-main { box-shadow: 0 0 0 6px color-mix(in oklch, var(--accent) 34%, transparent); }
 }
