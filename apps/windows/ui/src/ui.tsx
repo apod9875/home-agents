@@ -66,7 +66,7 @@ export function Sheet({ title, onClose, children, wide }: { title: string; onClo
   return (
     <dialog
       ref={dialog}
-      className={`sheet glass ${wide ? "wide" : ""}`}
+      className={`sheet ${wide ? "wide" : ""}`}
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault();

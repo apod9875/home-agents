@@ -9,10 +9,10 @@ const ZONES: { status: TicketStatus; name: string; icon: LucideIcon }[] = [
   { status: "working", name: "Working", icon: Play },
   { status: "done", name: "Done", icon: Check },
 ];
-const TICKET_WIDTH = 184;
+const TICKET_WIDTH = 164;
 const GAP = 8;
 
-/** Work moves one way along the rail: waiting, working, done. */
+/** Which agent has work, in the order waiting, working, done. */
 export function Rail({ tickets, hint, onShow }: { tickets: Ticket[]; hint: string; onShow: (messageId: string) => void }) {
   const row = useRef<HTMLOListElement>(null);
   const [room, setRoom] = useState(4);
@@ -58,7 +58,6 @@ export function Rail({ tickets, hint, onShow }: { tickets: Ticket[]; hint: strin
 
   return (
     <section className="rail" aria-label="Who has the work">
-      <div className="rail-bar glass" aria-hidden="true" />
       {tickets.length === 0 && <p className="rail-hint">{hint}</p>}
       <ol ref={row}>
         {shown.map((ticket) => (

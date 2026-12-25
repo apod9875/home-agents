@@ -1569,7 +1569,6 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tokio",
- "windows-version",
 ]
 
 [[package]]

@@ -73,7 +73,7 @@ export function App() {
 function Sidebar({ view, goTo, online }: { view: View; goTo: (view: View) => void; online: boolean }) {
   const requests = useFriendRequests().data?.incoming.length ?? 0;
   return (
-    <aside className="sidebar glass">
+    <aside className="sidebar">
       <nav aria-label="Main">
         {VIEWS.map(({ view: target, name, icon: Icon }) => (
           <button key={target} type="button" aria-current={view === target ? "page" : undefined} onClick={() => goTo(target)}>
@@ -113,7 +113,7 @@ function CannotOpen({ failure, onOpened, onRetry }: { failure: Failure; onOpened
   if (failure.code === "unauthorized") {
     return (
       <main className="cannot-open">
-        <section className="glass panel">
+        <section className="panel">
           <h1>This device was removed</h1>
           <p>It no longer has access to its account. Bring the account back, or start again with an empty one.</p>
           <ReturnForm onOpened={onOpened} />
@@ -125,7 +125,7 @@ function CannotOpen({ failure, onOpened, onRetry }: { failure: Failure; onOpened
   }
   return (
     <main className="cannot-open">
-      <section className="glass panel">
+      <section className="panel">
         <h1>Can't reach your server</h1>
         <p>Home Agents needs its server to be running. Check the address, or try again.</p>
         <Problem error={failure} />

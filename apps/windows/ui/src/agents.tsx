@@ -52,7 +52,7 @@ Agents.First = function First() {
     );
   }
   return (
-    <section className="glass panel">
+    <section className="panel">
       <h1>Connect your first agent</h1>
       <Setup />
       <RunHere />

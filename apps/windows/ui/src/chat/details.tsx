@@ -17,7 +17,7 @@ export function Details({ chat, onClose }: { chat: Chat; onClose: () => void }) 
   // In a small window the details cover the button that opened them.
   useEffect(() => { if (close.current?.offsetParent) close.current.focus(); }, []);
   return (
-    <aside className="details glass" aria-label="Chat details" onKeyDown={(event) => {
+    <aside className="details" aria-label="Chat details" onKeyDown={(event) => {
       if (event.key === "Escape" && !(event.target as Element).closest("dialog")) onClose();
     }}>
       <header>

@@ -117,7 +117,7 @@ export function Composer({ chat, replyTo, onReplyDone }: { chat: Chat; replyTo: 
 
   return (
     <form
-      className="composer glass"
+      className="composer"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -129,7 +129,7 @@ export function Composer({ chat, replyTo, onReplyDone }: { chat: Chat; replyTo: 
       }}
     >
       {mention && found.length > 0 && (
-        <ul id={list} role="listbox" aria-label="Mention" className="mentions glass">
+        <ul id={list} role="listbox" aria-label="Mention" className="mentions">
           {found.map((member) => (
             <li key={member.id} id={`${list}-${member.id}`} role="option" aria-selected={member === chosen} onPointerDown={(event) => {
               event.preventDefault();

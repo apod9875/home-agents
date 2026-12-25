@@ -11,14 +11,6 @@ import { Rail } from "./rail";
 import { Thread, type ThreadHandle } from "./thread";
 import { Failure } from "../bridge";
 
-/** What sits under the thread grows with the text, so the thread always leaves that much room. */
-function measureFoot(foot: HTMLElement | null) {
-  if (!foot) return;
-  const observer = new ResizeObserver(() => foot.parentElement?.style.setProperty("--foot", `${foot.offsetHeight}px`));
-  observer.observe(foot);
-  return () => observer.disconnect();
-}
-
 export function ChatView({ id }: { id: string }) {
   const me = useMe();
   const chats = useChats();
@@ -62,7 +54,7 @@ export function ChatView({ id }: { id: string }) {
     <main className="chat" data-details={details || undefined}>
       <div className="conversation">
         <div className="chat-top">
-          <header className="glass">
+          <header>
             <span className="faces" data-count={Math.min(others.length, 3)}>
               {others.slice(0, 3).map((member) => <Face key={member.id} member={member} size="s" />)}
             </span>
@@ -89,10 +81,10 @@ export function ChatView({ id }: { id: string }) {
             <Button busy={messages.isFetching} onClick={again}>Try again</Button>
           </Empty>
         ) : <Loading rows={6} />}
-        <div className="foot" ref={measureFoot}>
+        <div className="foot">
           {messages.data && <Problem error={failure}><button type="button" className="link" onClick={again}>Try again</button></Problem>}
           {watching ? (
-            <p className="composer-note glass">You're watching this chat. To join in, start a group with these agents.</p>
+            <p className="composer-note">You're watching this chat. To join in, start a group with these agents.</p>
           ) : (
             <Composer chat={chat} replyTo={replyTo} onReplyDone={() => setReplyTo(null)} />
           )}

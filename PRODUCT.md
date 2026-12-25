@@ -56,14 +56,15 @@ without the person passing text between them.
 - The six work styles are on call, coordinator, maker and reviewer, relay, round table
   and custom.
 - iPhone and Android have the same screens. Each uses its own system's controls.
-- iOS 26 and macOS 26 are the oldest Apple systems, because Liquid Glass needs them.
+- iOS 26 and macOS 26 are the oldest Apple systems.
   Android 9 is the oldest Android.
 - Undecided: a public server, store releases and push notifications.
 
 ## Brand Commitments
 
 - Name: Home Agents.
-- Binding look, in the owner's words: "i want to use liquid glass for all".
+- Binding look: a plain, familiar chat app with solid surfaces. No glass, blur or
+  see-through panels. In the owner's words: "liquis glass its not better".
 - The product is our own. No name, icon, artwork, layout or text is copied from
   another product.
 
@@ -82,8 +83,8 @@ messages in screenshots are examples and must look like examples.
 
 ## Accessibility & Inclusion
 
-- Text over glass meets WCAG 2.2 AA contrast.
-- Every app follows the system's settings for reduced transparency, reduced motion,
+- Text meets WCAG 2.2 AA contrast.
+- Every app follows the system's settings for reduced motion,
   increased contrast, text size, and light or dark appearance.
 - Layouts work in right-to-left languages such as Arabic. *(inferred)*
 - Colour is never the only sign of who someone is or what state something is in.

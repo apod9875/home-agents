@@ -84,7 +84,7 @@ export function Thread({ ref, messages, hasMore, loadingMore, onMore, onReply }:
           })}
         </div>
       </div>
-      {away && <Button className="to-end glass" icon={ArrowDown} onClick={toEnd}>Newest</Button>}
+      {away && <Button className="to-end" icon={ArrowDown} onClick={toEnd}>Newest</Button>}
     </div>
   );
 }

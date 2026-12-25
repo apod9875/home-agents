@@ -149,27 +149,6 @@ fn show(app: &AppHandle) {
     }
 }
 
-/// Windows 11 can show a soft tint of the desktop behind the window. Older versions would
-/// show the desktop itself, so there the window stays solid.
-fn open_window(app: &tauri::App) -> tauri::Result<()> {
-    let window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
-    #[cfg(windows)]
-    let window = if windows_version::OsVersion::current().build >= 22_000 {
-        use tauri::window::{Color, Effect, EffectsBuilder};
-        window
-            .transparent(true)
-            // Windows shows the tint only where the window is painted black. Unpainted, it is white.
-            .background_color(Color(0, 0, 0, 0))
-            .effects(EffectsBuilder::new().effect(Effect::Mica).build())
-            .initialization_script(
-                "addEventListener('DOMContentLoaded', () => { document.documentElement.dataset.mica = ''; });",
-            )
-    } else {
-        window
-    };
-    window.build().map(drop)
-}
-
 fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // A development build can be pointed at a throwaway folder. A released one can't.
     let test_folder = std::env::var_os("HA_APP_FOLDER").filter(|_| cfg!(debug_assertions));
@@ -184,7 +163,7 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     tauri::async_runtime::spawn(live::run(app.handle().clone(), session.watch()));
     app.manage(session);
     local::start_all(app.handle());
-    open_window(app)?;
+    WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?.build()?;
 
     let open = MenuItem::with_id(app, "open", "Open Home Agents", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
