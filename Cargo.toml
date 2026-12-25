@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
 members = ["server", "crates/ha-protocol", "crates/ha-client", "crates/ha-cli", "e2e"]
+# The Windows app has its own lock file, so the server builds without its libraries.
+exclude = ["apps/windows/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

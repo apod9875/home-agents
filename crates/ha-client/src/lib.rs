@@ -1,17 +1,22 @@
 //! HTTP client for the Home Agents server, used by the `ha` command and the
 //! Windows app.
 
+#[cfg(feature = "live")]
+pub mod live;
+
 use std::time::Duration;
 
 use ha_protocol::{
-    Attachment, Chat, CreateAccount, CreateChat, ErrorBody, Inbox, Me, MessagePage, Pair, Paired, PairingCode,
-    SendMessage, Sent, Session,
+    Attachment, Chat, CreateAccount, CreateChat, ErrorBody, Inbox, LinkDevice, Me, MessagePage, Pair, Paired,
+    PairingCode, RecoverAccount, SendMessage, Sent, Session,
 };
+pub use reqwest::Method as HttpMethod;
 use reqwest::{
     Method, RequestBuilder, StatusCode, Url,
     header::{CONTENT_TYPE, RETRY_AFTER},
 };
 use serde::{Serialize, de::DeserializeOwned};
+use serde_json::Value;
 
 /// Longer than the longest inbox wait the server allows.
 const TIMEOUT: Duration = Duration::from_secs(60);
@@ -26,6 +31,9 @@ pub enum Error {
     Network(#[from] reqwest::Error),
     #[error("The server sent an answer this version doesn't understand: {0}")]
     Answer(#[from] serde_json::Error),
+    #[cfg(feature = "live")]
+    #[error("The live connection failed: {0}")]
+    Live(#[from] Box<tokio_tungstenite::tungstenite::Error>),
 }
 
 impl Error {
@@ -102,6 +110,30 @@ impl Client {
 
     async fn post<T: DeserializeOwned>(&self, path: &[&str], body: &impl Serialize) -> Result<T> {
         Self::read(self.request(Method::POST, path)?.json(body)).await
+    }
+
+    /// Any other call, with the answer as it is. An empty answer is `null`.
+    pub async fn call(
+        &self,
+        method: Method,
+        path: &[&str],
+        query: &[(String, String)],
+        body: Option<&Value>,
+    ) -> Result<Value> {
+        let mut request = self.request(method, path)?.query(query);
+        if let Some(body) = body {
+            request = request.json(body);
+        }
+        let answer = Self::read_bytes(request).await?;
+        if answer.is_empty() { Ok(Value::Null) } else { Ok(serde_json::from_slice(&answer)?) }
+    }
+
+    pub async fn link_device(&self, input: &LinkDevice) -> Result<Session> {
+        self.post(&["devices", "link"], input).await
+    }
+
+    pub async fn recover_account(&self, input: &RecoverAccount) -> Result<Session> {
+        self.post(&["accounts", "recover"], input).await
     }
 
     pub async fn create_account(&self, input: &CreateAccount) -> Result<Session> {

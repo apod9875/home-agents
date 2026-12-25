@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7381"/><stop offset="1" stop-color="#2b3a45"/></linearGradient>
+    <radialGradient id="lamp" cx=".5" cy="0" r=".75"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".5" stop-color="#dfe8ee" stop-opacity=".75"/><stop offset="1" stop-color="#aebfca" stop-opacity=".9"/></linearGradient>
+    <clipPath id="tile"><rect x="64" y="64" width="896" height="896" rx="204"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="url(#steel)" d="M64 64h896v896H64z"/>
+    <path fill="url(#lamp)" d="M64 64h896v896H64z"/>
+    <path fill="#f7f4ec" d="M226 330h250v438l-42-34-42 34-41-34-42 34-41-34-42 34z"/>
+    <path fill="#f7f4ec" d="M548 330h250v330l-42-34-42 34-41-34-42 34-41-34-42 34z"/>
+    <rect x="278" y="444" width="146" height="146" rx="26" fill="#b4561f"/>
+    <circle cx="673" cy="517" r="73" fill="#2f6f8f"/>
+    <rect x="278" y="634" width="146" height="26" rx="13" fill="#8d9aa3"/>
+    <rect x="150" y="270" width="724" height="104" rx="52" fill="url(#rail)"/>
+    <rect x="182" y="286" width="660" height="18" rx="9" fill="#fff" opacity=".9"/>
+  </g>
+</svg>

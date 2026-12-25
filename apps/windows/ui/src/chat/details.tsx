@@ -1,0 +1,219 @@
+import { X } from "lucide-react";
+import { useId, useState } from "react";
+import { useAgents, useChange } from "../data";
+import { PickMembers, toRefs, useContacts } from "../new-chat";
+import { useMe, useSession } from "../session";
+import type { Chat, Member, Style } from "../types";
+import { Button, Confirm, Face, Field, IconButton, Problem, Sheet } from "../ui";
+import { STYLES } from "../words";
+import { SharedFiles, SharedNotes, SharedTasks } from "./space";
+
+const TABS = ["About", "Tasks", "Notes", "Files"] as const;
+
+export function Details({ chat, onClose }: { chat: Chat; onClose: () => void }) {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("About");
+  const id = useId();
+  return (
+    <aside className="details glass" aria-label="Chat details">
+      <header>
+        <div role="tablist" aria-label="Chat details" className="tabs" onKeyDown={(event) => {
+          const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+          if (!step) return;
+          const next = TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length] ?? tab;
+          setTab(next);
+          document.getElementById(`${id}-${next}`)?.focus();
+        }}>
+          {TABS.map((name) => (
+            <button key={name} id={`${id}-${name}`} type="button" role="tab" aria-selected={tab === name} aria-controls={`${id}-panel`} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)}>{name}</button>
+          ))}
+        </div>
+        <IconButton name="Hide details" icon={X} onClick={onClose} />
+      </header>
+      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="details-body">
+        {tab === "About" && <About chat={chat} />}
+        {tab === "Tasks" && <SharedTasks chat={chat} />}
+        {tab === "Notes" && <SharedNotes chat={chat} />}
+        {tab === "Files" && <SharedFiles chat={chat} />}
+      </div>
+    </aside>
+  );
+}
+
+function About({ chat }: { chat: Chat }) {
+  const me = useMe();
+  const { openChat } = useSession();
+  const owner = chat.ownerId === me;
+  const agents = useAgents().data ?? [];
+  const [adding, setAdding] = useState(false);
+  const [renaming, setRenaming] = useState(chat.name ?? "");
+  const [removing, setRemoving] = useState<Member | null>(null);
+  const [reporting, setReporting] = useState<Member | null>(null);
+  const rename = useChange<string>((name) => ({ method: "PATCH", path: ["chats", chat.id], body: { name } }), [["chats"]]);
+  const remove = useChange<Member>((member) => ({ method: "DELETE", path: ["chats", chat.id, "members", member.type, member.id] }), [["chats"]]);
+  const group = chat.kind === "group";
+  // Anyone can leave or take their own agents out. Only the owner can remove others.
+  const mayRemove = (member: Member) => (member.id === me ? !owner : owner || agents.some((agent) => agent.id === member.id));
+  return (
+    <>
+      {group && owner && (
+        <form className="inline" onSubmit={(event) => { event.preventDefault(); rename.mutate(renaming.trim()); }}>
+          <Field name="Group name">
+            {(id) => <input id={id} value={renaming} required maxLength={60} onChange={({ target }) => setRenaming(target.value)} />}
+          </Field>
+          {renaming.trim() !== chat.name && <Button type="submit" busy={rename.isPending}>Save</Button>}
+          <Problem error={rename.error} />
+        </form>
+      )}
+      {group && <WorkStyle key={JSON.stringify(chat.style)} chat={chat} editable={owner} />}
+      <section>
+        <h3>Members</h3>
+        <ul className="members">
+          {chat.members.map((member) => (
+            <li key={member.id}>
+              <Face member={member} size="s" />
+              <span dir="auto">{member.name}{member.id === me && " (you)"}</span>
+              {member.id !== me && <Button look="quiet" onClick={() => setReporting(member)}>Report</Button>}
+              {group && mayRemove(member) && (
+                <Button look="quiet" onClick={() => setRemoving(member)}>{member.id === me ? "Leave" : "Remove"}</Button>
+              )}
+            </li>
+          ))}
+        </ul>
+        {group && <Button onClick={() => setAdding(true)}>Add members</Button>}
+      </section>
+      {adding && <AddMembers chat={chat} onClose={() => setAdding(false)} />}
+      {reporting && <Report member={reporting} onClose={() => setReporting(null)} />}
+      {removing && (
+        <Confirm
+          title={removing.id === me ? "Leave this group?" : `Remove ${removing.name}?`}
+          action={removing.id === me ? "Leave" : "Remove"}
+          busy={remove.isPending}
+          error={remove.error}
+          onClose={() => setRemoving(null)}
+          onConfirm={() => remove.mutate(removing, { onSuccess: () => { setRemoving(null); if (removing.id === me) openChat(null); } })}
+        >
+          {removing.id === me ? "You won't see its messages any more. A member can add you again." : "They will stop getting messages from this group. What they wrote stays."}
+        </Confirm>
+      )}
+    </>
+  );
+}
+
+function WorkStyle({ chat, editable }: { chat: Chat; editable: boolean }) {
+  const agents = chat.members.filter((member) => member.type === "agent");
+  const [style, setStyle] = useState<Style>(chat.style);
+  const save = useChange<Style>((next) => ({ method: "PATCH", path: ["chats", chat.id], body: { style: next } }), [["chats"]]);
+  const ids = agents.map((agent) => agent.id);
+  const start = (type: Style["type"]): Style => {
+    const [first = "", second = first] = ids;
+    switch (type) {
+      case "coordinator": return { type, lead: first };
+      case "maker_reviewer": return { type, maker: first, reviewer: second };
+      case "relay": return { type, order: ids };
+      case "custom": return { type, instructions: "" };
+      default: return { type };
+    }
+  };
+  const needs = { on_call: 0, custom: 0, round_table: 0, coordinator: 1, relay: 2, maker_reviewer: 2 }[style.type];
+  const changed = JSON.stringify(style) !== JSON.stringify(chat.style);
+  const Agent = ({ name, value, onChange }: { name: string; value: string; onChange: (id: string) => void }) => (
+    <Field name={name}>
+      {(id) => (
+        <select id={id} value={value} disabled={!editable} onChange={({ target }) => onChange(target.value)}>
+          {agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
+        </select>
+      )}
+    </Field>
+  );
+  return (
+    <form onSubmit={(event) => { event.preventDefault(); save.mutate(style); }}>
+      <Field name="Work style" hint={STYLES[style.type].about}>
+        {(id, hint) => (
+          <select id={id} aria-describedby={hint} value={style.type} disabled={!editable} onChange={({ target }) => setStyle(target.value === chat.style.type ? chat.style : start(target.value as Style["type"]))}>
+            {Object.entries(STYLES).map(([type, { name }]) => <option key={type} value={type}>{name}</option>)}
+          </select>
+        )}
+      </Field>
+      {agents.length < needs ? <p className="hint">This style needs {needs === 1 ? "an agent" : "two agents"} in the group.</p> : (
+        <>
+          {style.type === "coordinator" && Agent({ name: "Coordinator", value: style.lead, onChange: (lead) => setStyle({ ...style, lead }) })}
+          {style.type === "maker_reviewer" && Agent({ name: "Maker", value: style.maker, onChange: (maker) => setStyle({ ...style, maker }) })}
+          {style.type === "maker_reviewer" && Agent({ name: "Reviewer", value: style.reviewer, onChange: (reviewer) => setStyle({ ...style, reviewer }) })}
+          {style.type === "relay" && <Order agents={agents} order={style.order} editable={editable} onChange={(order) => setStyle({ ...style, order })} />}
+        </>
+      )}
+      {style.type === "custom" && (
+        <Field name="Instructions" hint="Every agent in the group gets these.">
+          {(id, hint) => <textarea id={id} aria-describedby={hint} rows={4} required maxLength={4000} readOnly={!editable} value={style.instructions} onChange={({ target }) => setStyle({ ...style, instructions: target.value })} />}
+        </Field>
+      )}
+      <Problem error={save.error} />
+      {changed && (
+        <footer>
+          <Button onClick={() => setStyle(chat.style)}>Undo</Button>
+          <Button type="submit" look="main" disabled={agents.length < needs} busy={save.isPending}>Save work style</Button>
+        </footer>
+      )}
+    </form>
+  );
+}
+
+function Order({ agents, order, editable, onChange }: { agents: Member[]; order: string[]; editable: boolean; onChange: (order: string[]) => void }) {
+  const earlier = (at: number) => onChange(order.map((id, index) => (index === at - 1 ? (order[at] ?? id) : index === at ? (order[at - 1] ?? id) : id)));
+  return (
+    <ol className="order" aria-label="Order">
+      {order.map((id, at) => {
+        const agent = agents.find((known) => known.id === id);
+        return agent && (
+          <li key={id}>
+            <Face member={agent} size="s" /> <span dir="auto">{agent.name}</span>
+            {editable && at > 0 && <Button look="quiet" aria-label={`Move ${agent.name} earlier`} onClick={() => earlier(at)}>Earlier</Button>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function AddMembers({ chat, onClose }: { chat: Chat; onClose: () => void }) {
+  const contacts = useContacts();
+  const [picked, setPicked] = useState<string[]>([]);
+  const add = useChange<void>(() => ({ method: "POST", path: ["chats", chat.id, "members"], body: { members: toRefs(contacts, picked) } }), [["chats"]]);
+  return (
+    <Sheet title="Add members" onClose={onClose}>
+      <PickMembers except={chat.members} picked={picked} onChange={setPicked} />
+      <Problem error={add.error} />
+      <footer>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button look="main" disabled={picked.length === 0} busy={add.isPending} onClick={() => add.mutate(undefined, { onSuccess: onClose })}>Add</Button>
+      </footer>
+    </Sheet>
+  );
+}
+
+function Report({ member, onClose }: { member: Member; onClose: () => void }) {
+  const [reason, setReason] = useState("");
+  const [block, setBlock] = useState(false);
+  const report = useChange<void>(() => ({ method: "POST", path: ["reports"], body: { member: { type: member.type, id: member.id }, reason } }));
+  const blocking = useChange<void>(() => ({ method: "POST", path: ["blocks"], body: { type: member.type, id: member.id } }), [["blocks"], ["friends"], ["chats"]]);
+  const submit = async () => {
+    await report.mutateAsync();
+    if (block) await blocking.mutateAsync();
+    onClose();
+  };
+  return (
+    <Sheet title={`Report ${member.name}`} onClose={onClose}>
+      <form onSubmit={(event) => { event.preventDefault(); void submit().catch(() => undefined); }}>
+        <Field name="What happened?" hint="Whoever runs this server will read it.">
+          {(id, hint) => <textarea id={id} aria-describedby={hint} rows={4} required maxLength={1000} value={reason} onChange={({ target }) => setReason(target.value)} />}
+        </Field>
+        <label className="check"><input type="checkbox" checked={block} onChange={({ target }) => setBlock(target.checked)} /> Block {member.name} too</label>
+        <Problem error={report.error ?? blocking.error} />
+        <footer>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" look="danger" busy={report.isPending || blocking.isPending}>Send report</Button>
+        </footer>
+      </form>
+    </Sheet>
+  );
+}

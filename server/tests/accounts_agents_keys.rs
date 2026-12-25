@@ -159,6 +159,19 @@ async fn agt_1_4_a_code_connects_ten_agents_even_at_once_and_errors_differ() {
 }
 
 #[tokio::test]
+async fn agt_8_the_first_eight_agents_have_different_colours() {
+    let server = Server::start().await;
+    let owner = server.launch().await;
+    let mut labels = std::collections::HashSet::new();
+    for number in 0..8 {
+        let (id, _) = server.agent(&owner, &format!("Agent {number}")).await;
+        let hash = id.bytes().fold(0u32, |hash, byte| hash.wrapping_mul(31).wrapping_add(byte.into()));
+        labels.insert(hash % 8);
+    }
+    assert_eq!(labels.len(), 8);
+}
+
+#[tokio::test]
 async fn agt_6_rename_disconnect_reconnect_remove() {
     let server = Server::start().await;
     let owner = server.launch().await;

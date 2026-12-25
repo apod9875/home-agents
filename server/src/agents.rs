@@ -21,6 +21,28 @@ use crate::{
 const PAIRING_CODE_MS: i64 = 24 * 60 * 60 * 1000;
 const AGENTS_PER_CODE: i64 = 10;
 const INTRO_MAX: usize = 300;
+const LABELS: usize = 8;
+
+/// The label colour every app gives an agent. It depends only on the id, so it never changes.
+fn label(id: &str) -> usize {
+    id.bytes().fold(0u32, |hash, byte| hash.wrapping_mul(31).wrapping_add(byte.into())) as usize % LABELS
+}
+
+/// A new id whose colour is the one this person's agents use least.
+async fn new_agent_id(tx: &mut SqliteConnection, account_id: &str) -> sqlx::Result<String> {
+    let ids: Vec<String> = sqlx::query_scalar("SELECT id FROM agents WHERE account_id = ? AND removed_at IS NULL")
+        .bind(account_id)
+        .fetch_all(tx)
+        .await?;
+    let mut used = [0; LABELS];
+    ids.iter().for_each(|id| used[label(id)] += 1);
+    loop {
+        let id = new_id();
+        if used.iter().all(|&count| count >= used[label(&id)]) {
+            return Ok(id);
+        }
+    }
+}
 
 #[derive(sqlx::FromRow)]
 struct AgentRow {
@@ -138,7 +160,7 @@ pub async fn pair(
         }
         id
     } else {
-        let id = new_id();
+        let id = new_agent_id(&mut tx, &account_id).await?;
         sqlx::query(
             "INSERT INTO agents (id, account_id, name, kind, intro, token_hash, created_at) \
              VALUES (?, ?, ?, ?, ?, ?, ?)",

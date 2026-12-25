@@ -1,0 +1,39 @@
+[package]
+name = "home-agents"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license-file = "../../../LICENSE"
+description = "Home Agents for Windows"
+
+[workspace]
+
+[lib]
+name = "home_agents"
+
+[build-dependencies]
+tauri-build = "2.8.1"
+
+[dependencies]
+ha-client = { path = "../../../crates/ha-client", features = ["live"] }
+ha-protocol = { path = "../../../crates/ha-protocol" }
+keyring = "4.2.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = { version = "2.13.1", features = ["tray-icon"] }
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2.5.5"
+tokio = { version = "1.55", features = ["sync", "time"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

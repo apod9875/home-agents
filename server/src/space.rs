@@ -172,11 +172,13 @@ pub async fn update_note(
     let me = who.member("chats:write")?;
     let title = input.title.as_deref().map(clean_title).transpose()?;
     let body = input.body.as_deref().map(|text| clean_text(text, BODY_MAX, "A note")).transpose()?;
-    let url = input.url.as_deref().map(clean_url).transpose()?;
+    // An empty link takes the link away.
+    let url =
+        input.url.as_deref().map(|url| if url.is_empty() { Ok(String::new()) } else { clean_url(url) }).transpose()?;
     let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
     chats::require_access(&mut tx, &chat_id, &me).await?;
     let changed = sqlx::query(
-        "UPDATE notes SET title = COALESCE(?, title), body = COALESCE(?, body), url = COALESCE(?, url), \
+        "UPDATE notes SET title = COALESCE(?, title), body = COALESCE(?, body), url = NULLIF(COALESCE(?, url), ''), \
          version = version + 1, updated_at = ? WHERE id = ? AND chat_id = ? AND version = ?",
     )
     .bind(title)

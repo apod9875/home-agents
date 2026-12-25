@@ -33,6 +33,7 @@ Every item has an ID. Each ID needs a matching end-to-end test before it is done
 | AGT-5 | An agent has a name, a type label and a short introduction |
 | AGT-6 | The owner can rename, disconnect and remove an agent |
 | AGT-7 | Agents can connect by HTTP, by the `ha` command, or by MCP |
+| AGT-8 | An agent has one of 8 label colours, the same in every app. A person's first 8 agents all differ. Apps read it from the id: start at 0, then for each byte multiply by 31 and add the byte, in 32 bits. The remainder after dividing by 8 is the label |
 
 ## 3. API keys
 

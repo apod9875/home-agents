@@ -188,7 +188,11 @@ async fn grp_1_notes_and_links_are_shared_and_never_overwritten() {
     let bad = json!({"title": "Click", "url": "javascript:alert(1)"});
     assert_eq!(server.post(&path, &owner, bad).await.0, StatusCode::BAD_REQUEST);
     let link = json!({"title": "Docs", "url": "https://example.com"});
-    assert_eq!(server.post(&path, &owner, link).await.0, StatusCode::CREATED);
+    let (status, docs) = server.post(&path, &owner, link).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let unlink = Some(json!({"version": 1, "url": ""}));
+    let (status, docs) = server.call(Method::PATCH, &format!("{path}/{}", text(&docs["id"])), &owner, unlink).await;
+    assert_eq!((status, &docs["url"]), (StatusCode::OK, &Value::Null), "a link can be taken away");
 
     let item = format!("{path}/{}", text(&note["id"]));
     let edit = |words: &str| Some(json!({"version": 1, "body": words}));
