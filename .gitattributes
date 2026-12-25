@@ -1,2 +1,3 @@
 # Same bytes on every system. Database migrations are checked by hash.
 * text=auto eol=lf
+*.bat text eol=crlf
