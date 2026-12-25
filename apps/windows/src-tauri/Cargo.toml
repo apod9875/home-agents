@@ -15,7 +15,7 @@ name = "home_agents"
 tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
-ha-client = { path = "../../../crates/ha-client", features = ["live"] }
+ha-client = { path = "../../../crates/ha-client", features = ["listen", "live"] }
 ha-protocol = { path = "../../../crates/ha-protocol" }
 keyring = "4.2.0"
 serde = { version = "1.0.230", features = ["derive"] }
@@ -27,6 +27,9 @@ tauri-plugin-notification = "2.8.1"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2.5.5"
 tokio = { version = "1.55", features = ["sync", "time"] }
+
+[target."cfg(windows)".dependencies]
+windows-version = "0.1.7"
 
 [lints.rust]
 unsafe_code = "forbid"

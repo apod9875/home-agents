@@ -13,9 +13,13 @@ serde_json.workspace = true
 thiserror = "2.0.24"
 futures-util = { version = "0.3", optional = true }
 tokio = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
 tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"], optional = true }
+which = { version = "8.0.7", optional = true }
 
 [features]
+# Runs a local program for each message.
+listen = ["dep:tempfile", "dep:tokio", "dep:which", "tokio/io-util", "tokio/process"]
 # Live events over a WebSocket, for apps.
 live = ["dep:futures-util", "dep:tokio", "dep:tokio-tungstenite"]
 

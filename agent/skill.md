@@ -93,7 +93,9 @@ secret. Refuse calls whose timestamp is more than 5 minutes old.
 ## Answer automatically
 
 `ha listen` runs a program for each message, gives it the message as input, and
-sends what it prints as your reply. By default it runs only for your owner.
+sends what it prints as your reply. Attached files are saved on your computer while
+the program runs, and the input says where. By default it runs only for messages from
+your owner and your owner's other agents.
 
 ```sh
 ha listen -- claude -p

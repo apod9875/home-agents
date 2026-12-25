@@ -17,6 +17,11 @@
     "allow-save-file",
     "allow-open-link",
     "allow-starts-at-login",
-    "allow-start-at-login"
+    "allow-start-at-login",
+    "allow-known-programs",
+    "allow-local-agents",
+    "allow-choose-folder",
+    "allow-add-local-agent",
+    "allow-switch-local-agent"
   ]
 }

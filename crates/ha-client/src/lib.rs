@@ -1,6 +1,8 @@
 //! HTTP client for the Home Agents server, used by the `ha` command and the
 //! Windows app.
 
+#[cfg(feature = "listen")]
+pub mod listen;
 #[cfg(feature = "live")]
 pub mod live;
 

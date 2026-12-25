@@ -126,3 +126,35 @@ async fn listen_sends_nothing_when_the_program_fails() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("couldn't start"));
     assert_eq!(owner.history(&chat.id, None, 10).await.unwrap().messages.len(), 1);
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_program_can_read_attached_files_while_it_runs() {
+    let folder = tempfile::tempdir().unwrap();
+    let (owner, chat) = paired(folder.path()).await;
+    let file = owner.upload("خطة.txt", "text/plain", b"the plan".to_vec()).await.unwrap();
+    let message = SendMessage { attachments: vec![file.id], ..words("Read it") };
+    owner.send_message(&chat.id, &message).await.unwrap();
+    let script = r#"path=$(sed -n 's/^Attached file: .*, saved at //p'); echo "$path"; cat "$path""#;
+    stdout(&ha(folder.path(), &["listen", "--once", "--", "sh", "-c", script]).await);
+
+    let page = owner.history(&chat.id, None, 10).await.unwrap();
+    let (path, text) = page.messages.last().unwrap().text.split_once('\n').unwrap();
+    assert_eq!(text, "the plan");
+    assert!(!std::path::Path::new(path).exists(), "the copy is removed afterwards");
+}
+
+/// npm installs programs as `.cmd` files on Windows.
+#[cfg(windows)]
+#[tokio::test]
+async fn listen_finds_cmd_programs() {
+    let folder = tempfile::tempdir().unwrap();
+    let (owner, chat) = paired(folder.path()).await;
+    owner.send_message(&chat.id, &words("Hello & goodbye")).await.unwrap();
+    let program = folder.path().join("answer.cmd");
+    std::fs::write(&program, "@findstr /n \".*\"\r\n").unwrap();
+    let program = program.with_extension("");
+    stdout(&ha(folder.path(), &["listen", "--once", "--", program.to_str().unwrap(), "an argument & more"]).await);
+    let page = owner.history(&chat.id, None, 10).await.unwrap();
+    assert!(page.messages.last().unwrap().text.contains("Hello & goodbye"));
+}

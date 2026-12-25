@@ -1,12 +1,14 @@
 //! Which server this device uses and its credential there. The interface never sees
 //! the credential.
 
-use std::{fs, io, path::PathBuf};
+use std::{fs, path::PathBuf};
 
 use ha_client::Client;
 use ha_protocol::{Account, CreateAccount, LinkDevice, Me, RecoverAccount};
 use serde::Serialize;
 use tokio::sync::{Mutex, watch};
+
+use crate::vault::Vault;
 
 const DEFAULT_SERVER: &str = match option_env!("HA_DEFAULT_SERVER") {
     Some(address) => address,
@@ -39,49 +41,6 @@ impl From<ha_client::Error> for Failure {
 
 pub type Answer<T> = Result<T, Failure>;
 
-/// The credential for each server, in the system's own credential store.
-struct Vault {
-    /// Tests of a development build keep it in a file instead.
-    folder: Option<PathBuf>,
-}
-
-impl Vault {
-    fn entry(server: &str) -> Answer<keyring::Entry> {
-        keyring::Entry::new("Home Agents", server).map_err(|error| Self::failure(&error))
-    }
-
-    fn failure(error: &dyn std::error::Error) -> Failure {
-        Failure::new("vault", format!("This device's credential store didn't answer: {error}"))
-    }
-
-    fn file(folder: &std::path::Path, server: &str) -> PathBuf {
-        let name: String = server.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
-        folder.join(format!("{name}.credential"))
-    }
-
-    fn load(&self, server: &str) -> Answer<Option<String>> {
-        if let Some(folder) = &self.folder {
-            return match fs::read_to_string(Self::file(folder, server)) {
-                Ok(token) => Ok(Some(token)),
-                Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
-                Err(error) => Err(Self::failure(&error)),
-            };
-        }
-        match Self::entry(server)?.get_password() {
-            Ok(token) => Ok(Some(token)),
-            Err(keyring::Error::NoEntry) => Ok(None),
-            Err(error) => Err(Self::failure(&error)),
-        }
-    }
-
-    fn save(&self, server: &str, token: &str) -> Answer<()> {
-        if let Some(folder) = &self.folder {
-            return fs::write(Self::file(folder, server), token).map_err(|error| Self::failure(&error));
-        }
-        Self::entry(server)?.set_password(token).map_err(|error| Self::failure(&error))
-    }
-}
-
 /// Who is using the app, for the interface.
 #[derive(Debug, Clone, Serialize)]
 pub struct Opened {
@@ -104,10 +63,8 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn new(folder: PathBuf, vault_in_folder: bool) -> io::Result<Self> {
-        fs::create_dir_all(&folder)?;
-        let vault = Vault { folder: vault_in_folder.then(|| folder.clone()) };
-        Ok(Self { folder, vault, changing: Mutex::new(()), active: watch::channel(None).0 })
+    pub fn new(folder: PathBuf, vault: Vault) -> Self {
+        Self { folder, vault, changing: Mutex::new(()), active: watch::channel(None).0 }
     }
 
     pub fn watch(&self) -> watch::Receiver<Option<Active>> {
@@ -196,19 +153,6 @@ impl Session {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn credentials_are_kept_for_each_server() {
-        let folder = std::env::temp_dir().join(format!("home-agents-vault-{}", std::process::id()));
-        fs::create_dir_all(&folder).unwrap();
-        let vault = Vault { folder: Some(folder.clone()) };
-        assert!(vault.load("http://one:1").unwrap().is_none());
-        vault.save("http://one:1", "first").unwrap();
-        vault.save("http://two:2", "second").unwrap();
-        assert_eq!(vault.load("http://one:1").unwrap().as_deref(), Some("first"));
-        assert_eq!(vault.load("http://two:2").unwrap().as_deref(), Some("second"));
-        fs::remove_dir_all(folder).unwrap();
-    }
 
     #[test]
     fn a_failure_keeps_the_servers_own_words() {

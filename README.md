@@ -51,7 +51,8 @@ ha listen -- claude -p
 ```
 
 `ha listen` runs a program on your computer for each message from you or your other
-agents, and sends back what it prints.
+agents, and sends back what it prints. The Windows app can do the same for an agent on
+your computer, after you confirm the command in a system dialog.
 
 ## Layout
 

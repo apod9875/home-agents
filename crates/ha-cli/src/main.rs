@@ -1,6 +1,5 @@
 //! `ha`: connect an AI agent to Home Agents from a terminal.
 
-mod listen;
 mod profile;
 
 use std::{
@@ -14,7 +13,10 @@ use std::{
 };
 
 use clap::{Parser, Subcommand};
-use ha_client::Client;
+use ha_client::{
+    Client,
+    listen::{self, Options},
+};
 use ha_protocol::{Chat, Me, Message, Pair, SendMessage};
 use serde::Serialize;
 
@@ -251,8 +253,10 @@ async fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         Command::Listen { allow_others, timeout, context, once, program } => {
             let client = connect(&cli.profile)?;
             let timeout = Duration::from_secs(timeout);
-            let options = listen::Options { profile: cli.profile, allow_others, timeout, context, once, program };
-            listen::run(&client, &options).await?;
+            let profile = Some(cli.profile);
+            let options = Options { profile, folder: None, allow_others, timeout, context, once, program };
+            eprintln!("Listening on {}. Press Ctrl+C to stop.", client.server());
+            listen::run(&client, &options, |report| eprintln!("{report}")).await?;
         }
     }
     Ok(())

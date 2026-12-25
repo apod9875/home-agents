@@ -1490,9 +1490,11 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.24",
  "tokio",
  "tokio-tungstenite",
+ "which",
 ]
 
 [[package]]
@@ -1567,6 +1569,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tokio",
+ "windows-version",
 ]
 
 [[package]]
@@ -4879,6 +4882,15 @@ dependencies = [
  "thiserror 2.0.24",
  "windows",
  "windows-core",
+]
+
+[[package]]
+name = "which"
+version = "8.0.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02dcfab1bfc27ac683a5d3575510a6790986484b7ff56ccfc0aece0ec490f7db"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

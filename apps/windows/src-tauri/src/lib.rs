@@ -2,14 +2,16 @@
 //! in `../ui` asks for what it needs through the commands below.
 
 mod live;
+mod local;
 mod session;
+mod vault;
 
 use ha_client::HttpMethod;
 use ha_protocol::Attachment;
 use serde_json::Value;
 use session::{Answer, Failure, Opened, Session};
 use tauri::{
-    AppHandle, Manager, State, WindowEvent,
+    AppHandle, Manager, State, WebviewWindowBuilder, WindowEvent,
     ipc::{InvokeBody, Request, Response},
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -17,6 +19,7 @@ use tauri::{
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
+use vault::Vault;
 
 /// The parts of the API the interface may call. Calls that answer with a credential
 /// for a device are left out, because only Rust may see one.
@@ -146,15 +149,37 @@ fn show(app: &AppHandle) {
     }
 }
 
+/// Windows 11 can show a soft tint of the desktop behind the window. Older versions would
+/// show the desktop itself, so there the window stays solid.
+fn open_window(app: &tauri::App) -> tauri::Result<()> {
+    let window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
+    #[cfg(windows)]
+    let window = if windows_version::OsVersion::current().build >= 22_000 {
+        use tauri::window::{Effect, EffectsBuilder};
+        window.transparent(true).effects(EffectsBuilder::new().effect(Effect::Mica).build()).initialization_script(
+            "addEventListener('DOMContentLoaded', () => { document.documentElement.dataset.mica = ''; });",
+        )
+    } else {
+        window
+    };
+    window.build().map(drop)
+}
+
 fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // A development build can be pointed at a throwaway folder. A released one can't.
     let test_folder = std::env::var_os("HA_APP_FOLDER").filter(|_| cfg!(debug_assertions));
-    let session = match &test_folder {
-        Some(folder) => Session::new(folder.into(), true)?,
-        None => Session::new(app.path().app_config_dir()?, false)?,
+    let folder = match &test_folder {
+        Some(folder) => folder.into(),
+        None => app.path().app_config_dir()?,
     };
+    std::fs::create_dir_all(&folder)?;
+    let vault = Vault { folder: test_folder.map(Into::into) };
+    app.manage(local::Local::new(&folder, vault.clone())?);
+    let session = Session::new(folder, vault);
     tauri::async_runtime::spawn(live::run(app.handle().clone(), session.watch()));
     app.manage(session);
+    local::start_all(app.handle());
+    open_window(app)?;
 
     let open = MenuItem::with_id(app, "open", "Open Home Agents", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
@@ -198,7 +223,12 @@ pub fn run() {
             save_file,
             open_link,
             starts_at_login,
-            start_at_login
+            start_at_login,
+            local::known_programs,
+            local::local_agents,
+            local::choose_folder,
+            local::add_local_agent,
+            local::switch_local_agent
         ])
         .setup(set_up)
         .on_window_event(|window, event| {

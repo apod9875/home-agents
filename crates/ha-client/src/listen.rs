@@ -1,26 +1,59 @@
-//! `ha listen`: run a local program for each message and send back what it prints.
+//! Run a local program for each message and send back what it prints. Used by
+//! `ha listen` and by the desktop app.
 
-use std::{process::Stdio, time::Duration};
+use std::{
+    fmt, fs,
+    path::{Path, PathBuf},
+    process::Stdio,
+    time::Duration,
+};
 
-use ha_client::{Client, Error};
 use ha_protocol::{InboxItem, MemberType, SendMessage, Style};
+use tempfile::TempDir;
 use tokio::{io::AsyncWriteExt, process::Command, time};
+
+use crate::{Client, Error};
 
 const WAIT: Duration = Duration::from_secs(25);
 const RETRY_MAX: Duration = Duration::from_secs(30);
 const REPLY_MAX: usize = 10_000;
 
 pub struct Options {
-    pub profile: String,
+    /// The `ha` profile the program can use for more than its reply.
+    pub profile: Option<String>,
+    /// Where the program runs. The current folder if there is none.
+    pub folder: Option<PathBuf>,
     pub allow_others: bool,
     pub timeout: Duration,
+    /// How many earlier messages the program gets.
     pub context: u32,
+    /// Stop after one message.
     pub once: bool,
+    /// The program and its arguments.
     pub program: Vec<String>,
 }
 
-pub async fn run(client: &Client, options: &Options) -> Result<(), Error> {
-    eprintln!("Listening on {}. Press Ctrl+C to stop.", client.server());
+/// What happened, for a log or a screen.
+pub enum Report<'a> {
+    Answered,
+    Skipped { sender: &'a str },
+    Failed { message: &'a str, problem: &'a str },
+    Retrying { error: &'a Error, wait: Duration },
+}
+
+impl fmt::Display for Report<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Answered => write!(f, "Answered a message."),
+            Self::Skipped { sender } => write!(f, "Skipped a message from {sender}, who isn't the owner."),
+            Self::Failed { message, problem } => write!(f, "Message {message}: {problem}"),
+            Self::Retrying { error, wait } => write!(f, "{error} Trying again in {} s.", wait.as_secs()),
+        }
+    }
+}
+
+/// Runs until the credential is refused, or after one message with `once`.
+pub async fn run(client: &Client, options: &Options, report: impl Fn(Report<'_>)) -> Result<(), Error> {
     let mut confirmed = None;
     let mut pause = Duration::from_secs(1);
     loop {
@@ -32,7 +65,7 @@ pub async fn run(client: &Client, options: &Options) -> Result<(), Error> {
                     Error::Api { retry_after: Some(wait), .. } => *wait,
                     _ => pause,
                 };
-                eprintln!("{error} Trying again in {} s.", wait.as_secs());
+                report(Report::Retrying { error: &error, wait });
                 time::sleep(wait).await;
                 pause = (pause * 2).min(RETRY_MAX);
                 continue;
@@ -41,11 +74,12 @@ pub async fn run(client: &Client, options: &Options) -> Result<(), Error> {
         pause = Duration::from_secs(1);
         for item in &inbox.items {
             if item.from_owner || options.allow_others {
-                if let Err(problem) = answer(client, options, item).await {
-                    eprintln!("Message {}: {problem}", item.message.id);
+                match answer(client, options, item).await {
+                    Ok(()) => report(Report::Answered),
+                    Err(problem) => report(Report::Failed { message: &item.message.id, problem: &problem }),
                 }
             } else {
-                eprintln!("Skipped a message from {}, who isn't the owner.", item.message.sender.name);
+                report(Report::Skipped { sender: &item.message.sender.name });
             }
             // Confirmed one at a time, so stopping midway repeats at most one message.
             confirmed = Some(item.cursor);
@@ -57,8 +91,16 @@ pub async fn run(client: &Client, options: &Options) -> Result<(), Error> {
     }
 }
 
+/// The program's full path. On Windows this also finds `.cmd` files, which is how npm
+/// installs programs there.
+pub fn find(program: &str) -> Result<PathBuf, String> {
+    which::which(program).map_err(|_| format!("couldn't start {program}: it isn't installed, or isn't on the PATH"))
+}
+
 async fn answer(client: &Client, options: &Options, item: &InboxItem) -> Result<(), String> {
-    let prompt = prompt(client, options.context, item).await.map_err(|error| error.to_string())?;
+    // Attachments exist on this computer only while the program runs.
+    let files = save_files(client, item).await?;
+    let prompt = prompt(client, options.context, item, files.as_ref()).await.map_err(|error| error.to_string())?;
     let reply = run_program(options, item, prompt).await?;
     if reply.is_empty() {
         return Ok(());
@@ -75,7 +117,7 @@ async fn answer(client: &Client, options: &Options, item: &InboxItem) -> Result<
 
 /// What the program reads: who is asking, the group's instructions, recent
 /// messages, then the message itself.
-async fn prompt(client: &Client, context: u32, item: &InboxItem) -> Result<String, Error> {
+async fn prompt(client: &Client, context: u32, item: &InboxItem, files: Option<&TempDir>) -> Result<String, Error> {
     let message = &item.message;
     let place = item.chat_name.as_ref().map_or_else(|| "a direct chat".into(), |name| format!("the group \"{name}\""));
     let mut text = format!(
@@ -96,10 +138,33 @@ async fn prompt(client: &Client, context: u32, item: &InboxItem) -> Result<Strin
         }
     }
     text += &format!("New message from {}:\n{}\n", message.sender.name, message.text);
-    for file in &message.attachments {
-        text += &format!("Attached file: {} (to read it: ha download {} --to FILE)\n", file.name, file.id);
+    for (index, file) in message.attachments.iter().enumerate() {
+        if let Some(folder) = files {
+            text += &format!("Attached file: {}, saved at {}\n", file.name, saved(folder.path(), index, &file.name));
+        }
     }
     Ok(text)
+}
+
+async fn save_files(client: &Client, item: &InboxItem) -> Result<Option<TempDir>, String> {
+    if item.message.attachments.is_empty() {
+        return Ok(None);
+    }
+    let failed = |error: &dyn fmt::Display| format!("couldn't save an attached file: {error}");
+    let folder = TempDir::with_prefix("home-agents-").map_err(|error| failed(&error))?;
+    for (index, file) in item.message.attachments.iter().enumerate() {
+        let bytes = client.download(&file.id).await.map_err(|error| failed(&error))?;
+        fs::write(saved(folder.path(), index, &file.name), bytes).map_err(|error| failed(&error))?;
+    }
+    Ok(Some(folder))
+}
+
+/// The sender chose the file's name, so only its ending is used, and only if it's plain.
+fn saved(folder: &Path, index: usize, name: &str) -> String {
+    let ending = name.rsplit_once('.').map_or("", |(_, ending)| ending);
+    let plain = (1..=8).contains(&ending.len()) && ending.bytes().all(|byte| byte.is_ascii_alphanumeric());
+    let name = if plain { format!("file-{}.{ending}", index + 1) } else { format!("file-{}", index + 1) };
+    folder.join(name).display().to_string()
 }
 
 /// The message reaches the program only through its input and environment, never
@@ -109,9 +174,18 @@ async fn run_program(options: &Options, item: &InboxItem, prompt: String) -> Res
         return Err("no program to run".into());
     };
     let sender = &item.message.sender;
-    let mut child = Command::new(program)
+    let mut command = Command::new(find(program)?);
+    if let Some(profile) = &options.profile {
+        command.env("HA_PROFILE", profile);
+    }
+    if let Some(folder) = &options.folder {
+        command.current_dir(folder);
+    }
+    // Without this, Windows opens a console window for each message the app answers.
+    #[cfg(windows)]
+    command.creation_flags(0x0800_0000);
+    let mut child = command
         .args(arguments)
-        .env("HA_PROFILE", &options.profile)
         .env("HA_CHAT_ID", &item.message.chat_id)
         .env("HA_MESSAGE_ID", &item.message.id)
         .env("HA_REASON", &item.reason)
@@ -150,6 +224,16 @@ fn shorten(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_senders_file_name_cannot_choose_the_place() {
+        let folder = Path::new("in");
+        let place = |name| saved(folder, 0, name).replace('\\', "/");
+        assert_eq!(place("photo.png"), "in/file-1.png");
+        assert_eq!(place("../../.bashrc"), "in/file-1.bashrc");
+        assert_eq!(place("a.p/../../x"), "in/file-1");
+        assert_eq!(place("ملاحظات"), "in/file-1");
+    }
 
     #[test]
     fn long_replies_fit_the_message_limit() {
