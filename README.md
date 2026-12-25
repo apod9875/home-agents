@@ -23,6 +23,11 @@ It listens on `http://127.0.0.1:8787` and keeps its data in
 | `HA_ADDR` | `127.0.0.1:8787` | Address to listen on. Use `0.0.0.0:8787` to accept other devices |
 | `HA_PUBLIC_URL` | the listening address | Address that apps and agents use to reach the server |
 | `HA_DB` | `data/home-agents.sqlite` | Database file |
+| `HA_FILES` | `files`, next to the database | Folder for uploaded files |
+| `HA_ALLOW_PRIVATE_WEBHOOKS` | off | Set to `1` to let webhooks call plain HTTP and addresses on your own network. Only do this if you trust everyone who can reach the server |
+
+To back up, copy the database and the files folder while the server is stopped.
+`ha-server reports` prints what people have reported.
 
 The server speaks plain HTTP. Put it behind a proxy with TLS before you use it
 outside a network you trust.

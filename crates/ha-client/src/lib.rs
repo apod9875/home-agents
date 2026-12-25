@@ -4,10 +4,13 @@
 use std::time::Duration;
 
 use ha_protocol::{
-    Chat, CreateAccount, CreateChat, ErrorBody, Inbox, Me, MessagePage, Pair, Paired, PairingCode, SendMessage, Sent,
-    Session,
+    Attachment, Chat, CreateAccount, CreateChat, ErrorBody, Inbox, Me, MessagePage, Pair, Paired, PairingCode,
+    SendMessage, Sent, Session,
 };
-use reqwest::{Method, RequestBuilder, StatusCode, Url, header::RETRY_AFTER};
+use reqwest::{
+    Method, RequestBuilder, StatusCode, Url,
+    header::{CONTENT_TYPE, RETRY_AFTER},
+};
 use serde::{Serialize, de::DeserializeOwned};
 
 /// Longer than the longest inbox wait the server allows.
@@ -71,6 +74,10 @@ impl Client {
     }
 
     async fn read<T: DeserializeOwned>(request: RequestBuilder) -> Result<T> {
+        Ok(serde_json::from_slice(&Self::read_bytes(request).await?)?)
+    }
+
+    async fn read_bytes(request: RequestBuilder) -> Result<Vec<u8>> {
         let response = request.send().await?;
         let status = response.status();
         let retry_after = response
@@ -80,7 +87,7 @@ impl Client {
             .map(Duration::from_secs);
         let body = response.bytes().await?;
         if status.is_success() {
-            return Ok(serde_json::from_slice(&body)?);
+            return Ok(body.into());
         }
         let (code, message) = match serde_json::from_slice::<ErrorBody>(&body) {
             Ok(body) => (body.error.code, body.error.message),
@@ -129,6 +136,16 @@ impl Client {
 
     pub async fn send_message(&self, chat: &str, input: &SendMessage) -> Result<Sent> {
         self.post(&["chats", chat, "messages"], input).await
+    }
+
+    /// Upload a file. It reaches a chat once a message names its id.
+    pub async fn upload(&self, name: &str, mime: &str, bytes: Vec<u8>) -> Result<Attachment> {
+        let request = self.request(Method::POST, &["uploads"])?.query(&[("name", name)]);
+        Self::read(request.header(CONTENT_TYPE, mime).body(bytes)).await
+    }
+
+    pub async fn download(&self, id: &str) -> Result<Vec<u8>> {
+        Self::read_bytes(self.request(Method::GET, &["uploads", id])?).await
     }
 
     /// Wait up to `wait` for messages. `since` confirms everything up to that cursor.

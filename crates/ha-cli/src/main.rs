@@ -6,7 +6,9 @@ mod profile;
 use std::{
     env,
     error::Error,
-    io::{self, IsTerminal, Read},
+    fs,
+    io::{self, IsTerminal, Read, Write},
+    path::PathBuf,
     process::ExitCode,
     time::Duration,
 };
@@ -80,6 +82,16 @@ enum Command {
         text: Option<String>,
         #[arg(long)]
         reply_to: Option<String>,
+        /// Attach a file. Repeat for more, up to 10
+        #[arg(long = "file")]
+        files: Vec<PathBuf>,
+    },
+    /// Save an attachment
+    Download {
+        id: String,
+        /// Where to save it. An existing file is never replaced
+        #[arg(long)]
+        to: PathBuf,
     },
     /// Run a program for each message and send what it prints as the reply
     #[command(after_help = "Example: ha listen -- claude -p")]
@@ -137,6 +149,9 @@ fn show<T: Serialize>(json: bool, value: &T, text: impl FnOnce(&T)) -> serde_jso
 fn print_message(message: &Message) {
     let text = if message.recalled { "(recalled)" } else { &message.text };
     println!("[{}] {}: {text}", message.id, message.sender.name);
+    for file in &message.attachments {
+        println!("    attached: {} ({} bytes), ha download {} --to FILE", file.name, file.size, file.id);
+    }
 }
 
 fn print_chat(chat: &Chat) {
@@ -199,9 +214,10 @@ async fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
                 }
             })?;
         }
-        Command::Send { chat, text, reply_to } => {
+        Command::Send { chat, text, reply_to, files } => {
             let text = match text {
                 Some(text) => text,
+                None if !files.is_empty() => String::new(),
                 None if io::stdin().is_terminal() => return Err("write the message after the chat id".into()),
                 None => {
                     let mut text = String::new();
@@ -209,14 +225,28 @@ async fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
                     text
                 }
             };
-            let message = SendMessage { text, reply_to, ..SendMessage::default() };
-            let sent = connect(&cli.profile)?.send_message(&chat, &message).await?;
+            let client = connect(&cli.profile)?;
+            let mut attachments = Vec::new();
+            for path in &files {
+                let bytes = fs::read(path).map_err(|error| format!("couldn't read {}: {error}", path.display()))?;
+                let name = path.file_name().unwrap_or_default().to_string_lossy();
+                attachments.push(client.upload(&name, "application/octet-stream", bytes).await?.id);
+            }
+            let message = SendMessage { text, reply_to, attachments, ..SendMessage::default() };
+            let sent = client.send_message(&chat, &message).await?;
             show(json, &sent, |sent| {
                 println!("Sent {}.", sent.message.id);
                 if sent.paused {
                     println!("Agents are paused here until a person writes.");
                 }
             })?;
+        }
+        Command::Download { id, to } => {
+            let bytes = connect(&cli.profile)?.download(&id).await?;
+            fs::File::create_new(&to)
+                .and_then(|mut file| file.write_all(&bytes))
+                .map_err(|error| format!("couldn't save {}: {error}", to.display()))?;
+            println!("Saved {}.", to.display());
         }
         Command::Listen { allow_others, timeout, context, once, program } => {
             let client = connect(&cli.profile)?;

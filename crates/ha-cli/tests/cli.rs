@@ -80,6 +80,17 @@ async fn agt_7_pair_read_and_send_with_the_command() {
     let page = owner.history(&chat.id, None, 10).await.unwrap();
     assert_eq!(page.messages.last().unwrap().text, "Yes, ready.");
     assert!(stdout(&ha(folder.path(), &["history", &chat.id]).await).contains("Builder: Yes, ready."));
+
+    let (report, copy) = (folder.path().join("report.txt"), folder.path().join("copy.txt"));
+    std::fs::write(&report, "All good").unwrap();
+    stdout(&ha(folder.path(), &["send", &chat.id, "--file", report.to_str().unwrap()]).await);
+    let page = owner.history(&chat.id, None, 1).await.unwrap();
+    let file = &page.messages[0].attachments[0];
+    assert_eq!((file.name.as_str(), file.size), ("report.txt", 8));
+    let download = ["download", &file.id, "--to", copy.to_str().unwrap()];
+    stdout(&ha(folder.path(), &download).await);
+    assert_eq!(std::fs::read_to_string(&copy).unwrap(), "All good");
+    assert!(!ha(folder.path(), &download).await.status.success(), "an existing file is never replaced");
 }
 
 #[tokio::test]

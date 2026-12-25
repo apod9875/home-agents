@@ -6,6 +6,7 @@ mod auth;
 mod chats;
 pub mod error;
 mod friends;
+mod images;
 mod keys;
 mod limit;
 mod live;
@@ -13,15 +14,19 @@ mod messages;
 mod secret;
 mod space;
 mod styles;
+mod uploads;
+mod wake;
 
 use std::{
-    path::PathBuf,
+    error::Error,
+    path::{Path, PathBuf},
     sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 use axum::{
     Router,
+    extract::DefaultBodyLimit,
     http::{StatusCode, header::CONTENT_TYPE},
     routing::{delete, get, patch, post, put},
 };
@@ -54,11 +59,24 @@ pub struct Config {
     pub requests_per_minute: u32,
     /// Agent messages in a row, without a person speaking, before agents pause.
     pub max_agent_turns: i64,
+    /// Folder for uploaded files.
+    pub files: PathBuf,
+    /// Largest upload, in bytes.
+    pub upload_max: usize,
+    /// All uploads of one account together, in bytes.
+    pub storage_max: i64,
+    /// Let webhooks call plain HTTP and addresses inside this server's network.
+    pub allow_private_webhooks: bool,
+    /// Wait before the second try of a webhook. Later tries wait longer.
+    pub webhook_retry: Duration,
+    /// How often due check-ins and forgotten uploads are looked for.
+    pub housekeeping: Duration,
 }
 
 impl Config {
     pub fn new(database: PathBuf, public_url: String) -> Self {
         Self {
+            files: database.with_file_name("files"),
             database,
             public_url,
             accounts_per_hour: 20,
@@ -66,6 +84,11 @@ impl Config {
             messages_per_minute: 60,
             requests_per_minute: 600,
             max_agent_turns: 20,
+            upload_max: 25_000_000,
+            storage_max: 2_000_000_000,
+            allow_private_webhooks: false,
+            webhook_retry: Duration::from_secs(2),
+            housekeeping: Duration::from_secs(30),
         }
     }
 }
@@ -80,10 +103,17 @@ pub struct AppState {
     request_limit: Arc<Limiter>,
     max_agent_turns: i64,
     bus: live::Bus,
+    files: Arc<Path>,
+    upload_max: usize,
+    storage_max: i64,
+    allow_private_webhooks: bool,
+    webhooks: reqwest::Client,
+    webhook_retry: Duration,
 }
 
 /// Open the database, bring its schema up to date and build the routes.
-pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
+pub async fn build(config: Config) -> Result<Router, Box<dyn Error + Send + Sync>> {
+    tokio::fs::create_dir_all(&config.files).await?;
     let options = SqliteConnectOptions::new()
         .filename(&config.database)
         .create_if_missing(true)
@@ -102,7 +132,23 @@ pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
         request_limit: Arc::new(Limiter::new(config.requests_per_minute, Duration::from_secs(60))),
         max_agent_turns: config.max_agent_turns,
         bus: live::Bus::new(),
+        files: config.files.into(),
+        upload_max: config.upload_max,
+        storage_max: config.storage_max,
+        allow_private_webhooks: config.allow_private_webhooks,
+        webhooks: wake::http_client(config.allow_private_webhooks)?,
+        webhook_retry: config.webhook_retry,
     };
+
+    let background = state.clone();
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(config.housekeeping).await;
+            // Failures are logged where they happen, and tried again next time.
+            drop(wake::check_ins(&background).await);
+            drop(uploads::clean_up(&background).await);
+        }
+    });
 
     let api = Router::new()
         .route("/accounts", post(accounts::create))
@@ -131,6 +177,12 @@ pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
         .route("/chats/{id}/notes/{note}", patch(space::update_note).delete(space::delete_note))
         .route("/chats/{id}/tasks", get(space::list_tasks).post(space::create_task))
         .route("/chats/{id}/tasks/{task}", patch(space::update_task).delete(space::delete_task))
+        .route("/chats/{id}/files", get(uploads::list).post(uploads::add))
+        .route("/chats/{id}/files/{file}", delete(uploads::remove))
+        .route("/uploads", post(uploads::upload).layer(DefaultBodyLimit::max(state.upload_max)))
+        .route("/uploads/{id}", get(uploads::download))
+        .route("/agents/{id}/wake", get(wake::get).put(wake::set).delete(wake::remove))
+        .route("/agents/{id}/wake/test", post(wake::test))
         .route("/friends", get(friends::list))
         .route("/friends/{id}", delete(friends::remove))
         .route("/friend-requests", get(friends::list_requests).post(friends::send_request))
@@ -165,6 +217,16 @@ pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
 fn now_ms() -> i64 {
     let elapsed = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
     i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX)
+}
+
+/// Percent-encode for use in an address or a header.
+fn escape(text: &str) -> String {
+    text.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => char::from(b).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
 }
 
 fn new_id() -> String {

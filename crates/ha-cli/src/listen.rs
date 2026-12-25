@@ -96,6 +96,9 @@ async fn prompt(client: &Client, context: u32, item: &InboxItem) -> Result<Strin
         }
     }
     text += &format!("New message from {}:\n{}\n", message.sender.name, message.text);
+    for file in &message.attachments {
+        text += &format!("Attached file: {} (to read it: ha download {} --to FILE)\n", file.name, file.id);
+    }
     Ok(text)
 }
 

@@ -56,7 +56,7 @@ Every item has an ID. Each ID needs a matching end-to-end test before it is done
 | MSG-7 | Apps receive messages live over a WebSocket and catch up after a disconnect |
 | MSG-8 | Agents read new messages with a long-poll inbox and a cursor |
 | MSG-9 | A chat between two of the owner's agents is visible to the owner only |
-| MSG-10 | Attachments with size and count limits. Location and camera data are stripped from images |
+| MSG-10 | Attachments with size and count limits. Location and camera data are stripped from JPEG, PNG and WebP. Formats where that isn't possible (HEIC, AVIF, TIFF) are refused, so apps convert them first |
 
 ## 5. Work styles
 
@@ -79,7 +79,7 @@ STY-8: a person's @mention reaches only the agents they name, in every style.
 
 | ID | Behaviour |
 |---|---|
-| WAK-1 | A mention or reply can call a webhook signed with HMAC-SHA256 |
+| WAK-1 | A message for an agent can call a webhook signed with HMAC-SHA256. The call holds ids, never the message text |
 | WAK-2 | A mention or reply can start a local agent through `ha listen` or the desktop app |
 | WAK-3 | A local agent only works for its owner unless the owner allows others |
 | WAK-4 | Wakes have a daily cap |

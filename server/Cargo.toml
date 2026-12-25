@@ -9,18 +9,19 @@ license-file.workspace = true
 ha-protocol.workspace = true
 axum = { version = "0.8.9", features = ["ws"] }
 getrandom = "0.4"
+hmac = "0.13"
+reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.11.3"
 sqlx = { version = "0.9.1", default-features = false, features = ["derive", "macros", "migrate", "runtime-tokio", "sqlite"] }
-tokio.workspace = true
+tokio = { workspace = true, features = ["fs"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 uuid = { version = "1.30", features = ["v7"] }
 
 [dev-dependencies]
 futures-util = "0.3"
-reqwest.workspace = true
 tempfile.workspace = true
 tokio-tungstenite = "0.30"
 

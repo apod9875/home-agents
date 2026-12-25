@@ -270,14 +270,44 @@ pub struct Message {
     pub text: String,
     pub reply_to: Option<String>,
     pub mentions: Vec<MemberRef>,
+    pub attachments: Vec<Attachment>,
     pub created_at: i64,
     pub recalled: bool,
+}
+
+/// An uploaded file. Download it from `/uploads/{id}`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Attachment {
+    pub id: String,
+    pub name: String,
+    pub mime: String,
+    pub size: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedFile {
+    #[serde(flatten)]
+    pub file: Attachment,
+    pub sender: Member,
+    pub created_at: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AddFile {
+    pub upload_id: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SendMessage {
+    /// May be empty when there are attachments.
+    #[serde(default)]
     pub text: String,
+    /// Ids of your own uploads, at most 10.
+    #[serde(default)]
+    pub attachments: Vec<String>,
     #[serde(default)]
     pub reply_to: Option<String>,
     /// Added to any `@Name` found in the text.
@@ -554,6 +584,51 @@ pub struct UpdateTask {
 /// Tells a field that is null apart from one that is missing.
 fn present<'de, T: Deserialize<'de>, D: Deserializer<'de>>(input: D) -> Result<Option<Option<T>>, D::Error> {
     Option::deserialize(input).map(Some)
+}
+
+/// The webhook that is called when an agent has something to read.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Wake {
+    pub url: String,
+    pub allow_others: bool,
+    pub daily_cap: i64,
+    pub checkin_minutes: Option<i64>,
+    pub used_today: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetWake {
+    pub url: String,
+    /// Also wake the agent for people other than its owner.
+    #[serde(default)]
+    pub allow_others: bool,
+    #[serde(default = "default_daily_cap")]
+    pub daily_cap: i64,
+    /// Call the webhook this often even when there is no message.
+    #[serde(default)]
+    pub checkin_minutes: Option<i64>,
+    /// Replace the signing secret.
+    #[serde(default)]
+    pub new_secret: bool,
+}
+
+fn default_daily_cap() -> i64 {
+    100
+}
+
+/// `secret` is present only when it was just made, and is not shown again.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SavedWake {
+    pub wake: Wake,
+    pub secret: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WakeTest {
+    pub ok: bool,
+    pub detail: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -18,7 +18,7 @@ use crate::{
     auth::Principal,
     chats, clean_text,
     error::{ApiError, ApiResult, Body},
-    messages, new_id, now_ms, secret,
+    escape, messages, new_id, now_ms, secret,
 };
 
 const INVITE_MS: i64 = 7 * 24 * 60 * 60 * 1000;
@@ -296,16 +296,6 @@ pub async fn create_invite(
     tx.commit().await?;
     let link = format!("homeagents://invite?code={code}&server={}", escape(&state.public_url));
     Ok((StatusCode::CREATED, Json(CreatedInvite { invite: Invite { id, created_at: now, expires_at }, code, link })))
-}
-
-/// Percent-encode for use as a query value.
-fn escape(text: &str) -> String {
-    text.bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => char::from(b).to_string(),
-            _ => format!("%{b:02X}"),
-        })
-        .collect()
 }
 
 pub async fn list_invites(State(state): State<AppState>, who: Principal) -> ApiResult<Json<Vec<Invite>>> {

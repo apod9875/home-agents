@@ -14,7 +14,7 @@ use crate::{
     auth::Principal,
     chats, clean_text,
     error::{ApiError, ApiResult, Body},
-    friends, new_id, now_ms, styles,
+    friends, new_id, now_ms, styles, uploads, wake,
 };
 
 const TEXT_MAX: usize = 10_000;
@@ -26,7 +26,9 @@ macro_rules! select_messages {
     ($rest:literal) => {
         concat!(
             "SELECT m.seq, m.id, m.chat_id, m.sender_type, m.sender_id, COALESCE(a.name, p.name, '') AS sender_name, ",
-            "m.text, m.reply_to, m.mentions, m.created_at, m.recalled_at IS NOT NULL AS recalled FROM messages m ",
+            "m.text, m.reply_to, m.mentions, m.created_at, m.recalled_at IS NOT NULL AS recalled, ",
+            "(SELECT json_group_array(json_object('id', u.id, 'name', u.name, 'mime', u.mime, 'size', u.size) ",
+            "ORDER BY u.position) FROM uploads u WHERE u.message_seq = m.seq) AS attachments FROM messages m ",
             "LEFT JOIN agents a ON m.sender_type = 'agent' AND a.id = m.sender_id ",
             "LEFT JOIN accounts p ON m.sender_type = 'person' AND p.id = m.sender_id ",
             $rest
@@ -45,6 +47,7 @@ struct MessageRow {
     text: String,
     reply_to: Option<String>,
     mentions: String,
+    attachments: String,
     created_at: i64,
     recalled: bool,
 }
@@ -61,6 +64,7 @@ impl TryFrom<MessageRow> for Message {
             text: row.text,
             reply_to: row.reply_to,
             mentions: serde_json::from_str(&row.mentions).map_err(|error| ApiError::internal(&error))?,
+            attachments: serde_json::from_str(&row.attachments).map_err(|error| ApiError::internal(&error))?,
             created_at: row.created_at,
             recalled: row.recalled,
         })
@@ -94,8 +98,14 @@ pub async fn send(
 ) -> ApiResult<(StatusCode, Json<Sent>)> {
     let me = who.member("chats:write")?;
     let text = clean_text(&input.text, TEXT_MAX, "A message")?;
-    if text.is_empty() {
+    if text.is_empty() && input.attachments.is_empty() {
         return Err(ApiError::bad_request("Write something first."));
+    }
+    if input.attachments.len() > uploads::PER_MESSAGE_MAX {
+        return Err(ApiError::bad_request(format!(
+            "A message can have at most {} attachments.",
+            uploads::PER_MESSAGE_MAX
+        )));
     }
     if input.client_id.as_ref().is_some_and(|id| id.is_empty() || id.len() > 100) {
         return Err(ApiError::bad_request("clientId needs 1 to 100 characters."));
@@ -176,6 +186,7 @@ pub async fn send(
     .execute(&mut *tx)
     .await?
     .last_insert_rowid();
+    uploads::share(&mut tx, &me, &chat_id, Some(seq), &input.attachments).await?;
 
     let agent_turns: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM messages WHERE chat_id = ?1 AND sender_type = 'agent' AND seq > \
@@ -214,7 +225,7 @@ pub async fn send(
                 .bind(reason.as_str())
                 .execute(&mut *tx)
                 .await?;
-            notified.push(agent_id);
+            notified.push((agent_id, reason));
         }
     }
     save_read(&mut tx, &chat_id, &me, seq).await?;
@@ -222,6 +233,9 @@ pub async fn send(
     let message = by_seq(&mut tx, seq).await?;
     let people = chats::audience(&mut tx, &chat_id).await?;
     tx.commit().await?;
+    // The message is saved, so a problem with a webhook must not look like a failed send.
+    drop(wake::message(&state, &notified, &message).await);
+    let notified: Vec<String> = notified.into_iter().map(|(id, _)| id).collect();
     state.bus.event(people, notified.clone(), &Event::Message { message: message.clone() });
     Ok((StatusCode::CREATED, Json(Sent { message, notified, paused })))
 }
@@ -302,8 +316,13 @@ pub async fn recall(State(state): State<AppState>, who: Principal, Path(id): Pat
         .execute(&mut *tx)
         .await?;
     sqlx::query("DELETE FROM deliveries WHERE message_seq = ?").bind(message.seq).execute(&mut *tx).await?;
+    let files: Vec<String> = sqlx::query_scalar("DELETE FROM uploads WHERE message_seq = ? RETURNING id")
+        .bind(message.seq)
+        .fetch_all(&mut *tx)
+        .await?;
     let people = chats::audience(&mut tx, &message.chat_id).await?;
     tx.commit().await?;
+    uploads::remove_bytes(&state, &files).await;
     state.bus.event(people, vec![], &Event::Recalled { chat_id: message.chat_id, message_id: id });
     Ok(StatusCode::NO_CONTENT)
 }

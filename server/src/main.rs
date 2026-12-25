@@ -4,7 +4,7 @@ use ha_server::Config;
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn Error>> {
+async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .init();
@@ -28,7 +28,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let listener = tokio::net::TcpListener::bind(address).await?;
     let bound = listener.local_addr()?;
     let public_url = env::var("HA_PUBLIC_URL").unwrap_or_else(|_| format!("http://{bound}"));
-    let app = ha_server::build(Config::new(database, public_url.clone())).await?;
+    let mut config = Config::new(database, public_url.clone());
+    if let Some(files) = env::var_os("HA_FILES") {
+        config.files = files.into();
+    }
+    config.allow_private_webhooks = env::var("HA_ALLOW_PRIVATE_WEBHOOKS").is_ok_and(|value| value == "1");
+    let app = ha_server::build(config).await?;
 
     tracing::info!(%bound, %public_url, "listening");
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())

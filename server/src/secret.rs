@@ -6,6 +6,7 @@ pub const DEVICE: &str = "had_";
 pub const AGENT: &str = "haa_";
 pub const API_KEY: &str = "hak_";
 pub const RECOVERY: &str = "har_";
+pub const WEBHOOK: &str = "haw_";
 
 /// Crockford base32: 32 symbols, so masking a random byte to 5 bits is unbiased,
 /// and no I, L, O or U to misread.
