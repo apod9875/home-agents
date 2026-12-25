@@ -1,7 +1,7 @@
 // Pictures of the main screens with example content, for reviewing the design.
 // Run with: LOOK=1 npx playwright test look
 
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { deflateSync, crc32 } from "node:zlib";
 import { call, connect, group, owner } from "./stage";
 
@@ -59,7 +59,13 @@ for (const { name, scheme, width, height } of VIEWS) {
     test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme: scheme });
     await page.setViewportSize({ width, height });
-    const shot = (screen: string) => page.screenshot({ path: `../../../.impeccable/review/windows-${name}-${screen}.png` });
+    // Every picture shows a settled screen: nothing loading and nothing moving.
+    const shot = async (screen: string) => {
+      await expect(page.getByRole("status", { name: "Loading" })).toHaveCount(0);
+      await page.waitForTimeout(100);
+      await page.evaluate(() => Promise.all(document.getAnimations().map(({ finished }) => finished)));
+      await page.screenshot({ path: `../../../.impeccable/review/windows-${name}-${screen}.png` });
+    };
     await page.goto("/");
     if (name === "rtl") await page.evaluate(() => { document.documentElement.dir = "rtl"; });
     const token = await owner(page);
@@ -117,9 +123,12 @@ for (const { name, scheme, width, height } of VIEWS) {
     await shot("agent");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Friends", exact: true }).click();
+    await page.getByRole("main").getByText("Omar").waitFor();
     await shot("friends");
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.waitForTimeout(200);
     await shot("settings");
+    await page.getByRole("heading", { name: "API keys" }).evaluate((element) => element.scrollIntoView());
+    await shot("settings-keys");
   });
 }
