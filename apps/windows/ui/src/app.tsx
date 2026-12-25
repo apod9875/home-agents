@@ -8,6 +8,7 @@ import { onLive, queries, useChats, useFriendRequests } from "./data";
 import { Friends } from "./friends";
 import { SessionContext, type View } from "./session";
 import { ReturnForm, ServerForm, Settings } from "./settings";
+import type { Account } from "./types";
 import { Button, Empty, Problem } from "./ui";
 
 const VIEWS = [
@@ -46,6 +47,9 @@ export function App() {
     setFailure(null);
     setOpened(next);
   }, []);
+  const update = useCallback((account: Partial<Account>) => {
+    setOpened((now) => now && { ...now, account: { ...now.account, ...account } });
+  }, []);
   const openChat = useCallback((id: string | null) => {
     setChat(id);
     goTo("chats");
@@ -54,7 +58,7 @@ export function App() {
   if (failure) return <CannotOpen failure={failure} onOpened={reopen} onRetry={() => void open(bridge.open())} />;
   if (!opened) return <main className="cannot-open" aria-busy="true" />;
   return (
-    <SessionContext value={{ opened, reopen, online, view, goTo, chat, openChat }}>
+    <SessionContext value={{ opened, reopen, update, online, view, goTo, chat, openChat }}>
       <div className="shell" key={`${opened.server} ${opened.account.id}`}>
         <Sidebar view={view} goTo={goTo} online={online} />
         {view === "chats" && (chat ? <ChatView key={chat} id={chat} /> : <NoChat />)}

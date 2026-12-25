@@ -1,8 +1,9 @@
 import { MessageSquare, Plus, Trash2, Unplug } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { bridge, Failure } from "./bridge";
+import { bridge, Failure, type LocalAgent } from "./bridge";
 import { useAgents, useChange } from "./data";
+import { LocalSettings, RunHere, useLocalAgents } from "./local";
 import { useSession } from "./session";
 import type { Agent, Chat, PairingCode, SavedWake, Wake } from "./types";
 import { Button, Confirm, CopyButton, Empty, Face, Field, Loading, Problem, Sheet, useNow } from "./ui";
@@ -14,6 +15,7 @@ export function Agents() {
   const agents = useAgents(true);
   const [connecting, setConnecting] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const local = useLocalAgents();
   const chosen = agents.data?.find((agent) => agent.id === open);
   return (
     <main className="page">
@@ -25,10 +27,10 @@ export function Agents() {
       {agents.isPending && <Loading />}
       {agents.data?.length === 0 && <Empty title="No agents yet"><p>Copy one message to any AI agent and it joins you here.</p></Empty>}
       <ul className="cards">
-        {agents.data?.map((agent) => <AgentRow key={agent.id} agent={agent} onOpen={() => setOpen(agent.id)} />)}
+        {agents.data?.map((agent) => <AgentRow key={agent.id} agent={agent} local={local.find(({ id }) => id === agent.id)} onOpen={() => setOpen(agent.id)} />)}
       </ul>
       {connecting && <Connect onClose={() => setConnecting(false)} />}
-      {chosen && <AgentSheet agent={chosen} onClose={() => setOpen(null)} />}
+      {chosen && <AgentSheet agent={chosen} local={local.find(({ id }) => id === chosen.id)} onClose={() => setOpen(null)} />}
     </main>
   );
 }
@@ -37,7 +39,7 @@ export function Agents() {
 Agents.First = function First() {
   const agents = useAgents().data;
   const { openChat } = useSession();
-  const chat = useChange<Agent, Chat>((agent) => ({ method: "POST", path: ["chats"], body: { kind: "direct", members: [{ type: "agent", id: agent.id }] } }), [["chats"]]);
+  const chat = useChange<Agent, Chat>((agent) => ({ method: "POST", path: ["chats"], body: { kind: "direct", members: [{ type: "agent", id: agent.id }] } }), [["chats"]], ({ id }) => openChat(id));
   const first = agents?.[0];
   if (!agents) return <Loading />;
   if (first) {
@@ -45,7 +47,7 @@ Agents.First = function First() {
       <Empty title={`${first.name} is connected`}>
         <p>Start a chat with it, or make a group once you have more agents.</p>
         <Problem error={chat.error} />
-        <Button look="main" busy={chat.isPending} onClick={() => chat.mutate(first, { onSuccess: ({ id }) => openChat(id) })}>Message {first.name}</Button>
+        <Button look="main" busy={chat.isPending} onClick={() => chat.mutate(first)}>Message {first.name}</Button>
       </Empty>
     );
   }
@@ -53,6 +55,7 @@ Agents.First = function First() {
     <section className="first glass panel">
       <h1>Connect your first agent</h1>
       <Setup />
+      <RunHere />
     </section>
   );
 };
@@ -63,8 +66,9 @@ function presence(agent: Agent, now: number): string {
   return now - agent.lastSeenAt < AWAY_MS ? "Active now" : `Last active ${ago(agent.lastSeenAt, now)} ago`;
 }
 
-function AgentRow({ agent, onOpen }: { agent: Agent; onOpen: () => void }) {
+function AgentRow({ agent, local, onOpen }: { agent: Agent; local?: LocalAgent; onOpen: () => void }) {
   const now = useNow();
+  const here = local && (!local.on ? "Switched off" : local.problem ? "Can't answer" : "On this computer");
   return (
     <li>
       <button type="button" className="card" onClick={onOpen}>
@@ -75,7 +79,7 @@ function AgentRow({ agent, onOpen }: { agent: Agent; onOpen: () => void }) {
         </span>
         <span className="card-end">
           <span>{kindName(agent.kind)}</span>
-          <small>{presence(agent, now)}</small>
+          <small className={local?.on && local.problem ? "wrong" : undefined}>{here ?? presence(agent, now)}</small>
         </span>
       </button>
     </li>
@@ -121,12 +125,13 @@ function Connect({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Connect an agent" onClose={onClose}>
       <Setup />
+      <RunHere onAdded={onClose} />
       <footer><Button onClick={onClose}>Done</Button></footer>
     </Sheet>
   );
 }
 
-function AgentSheet({ agent, onClose }: { agent: Agent; onClose: () => void }) {
+function AgentSheet({ agent, local, onClose }: { agent: Agent; local?: LocalAgent; onClose: () => void }) {
   const { openChat } = useSession();
   const now = useNow();
   const [name, setName] = useState(agent.name);
@@ -136,7 +141,7 @@ function AgentSheet({ agent, onClose }: { agent: Agent; onClose: () => void }) {
   const save = useChange<void>(() => ({ method: "PATCH", path: ["agents", agent.id], body: { name, intro } }), refresh);
   const disconnect = useChange<void>(() => ({ method: "DELETE", path: ["agents", agent.id, "token"] }), refresh);
   const remove = useChange<void>(() => ({ method: "DELETE", path: ["agents", agent.id] }), refresh);
-  const chat = useChange<void, Chat>(() => ({ method: "POST", path: ["chats"], body: { kind: "direct", members: [{ type: "agent", id: agent.id }] } }), [["chats"]]);
+  const chat = useChange<void, Chat>(() => ({ method: "POST", path: ["chats"], body: { kind: "direct", members: [{ type: "agent", id: agent.id }] } }), [["chats"]], ({ id }) => { openChat(id); onClose(); });
   if (asking) {
     const leaving = asking === "remove";
     const act = leaving ? remove : disconnect;
@@ -153,7 +158,7 @@ function AgentSheet({ agent, onClose }: { agent: Agent; onClose: () => void }) {
       <div className="sheet-top">
         <Face member={{ ...agent, type: "agent" }} size="l" />
         <p>{kindName(agent.kind)}<br /><small>{presence(agent, now)}</small></p>
-        <Button look="main" icon={MessageSquare} busy={chat.isPending} onClick={() => chat.mutate(undefined, { onSuccess: ({ id }) => { openChat(id); onClose(); } })}>Message</Button>
+        <Button look="main" icon={MessageSquare} busy={chat.isPending} onClick={() => chat.mutate()}>Message</Button>
       </div>
       <form onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
         <Field name="Name">{(id) => <input id={id} value={name} required maxLength={60} onChange={({ target }) => setName(target.value)} />}</Field>
@@ -163,7 +168,7 @@ function AgentSheet({ agent, onClose }: { agent: Agent; onClose: () => void }) {
         <Problem error={save.error ?? chat.error} />
         {(name !== agent.name || intro !== agent.intro) && <Button type="submit" busy={save.isPending}>Save</Button>}
       </form>
-      <WakeSettings agent={agent} />
+      {local ? <LocalSettings agent={local} /> : <WakeSettings agent={agent} />}
       <footer>
         {agent.connected && <Button icon={Unplug} onClick={() => setAsking("disconnect")}>Disconnect</Button>}
         <Button look="danger" icon={Trash2} onClick={() => setAsking("remove")}>Remove agent</Button>

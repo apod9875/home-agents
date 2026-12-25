@@ -4,6 +4,25 @@ export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type Query = Record<string, string | number | undefined>;
 export interface Opened { server: string; account: Account }
 
+/** An agent whose answers come from a program on this computer. */
+export interface LocalAgent {
+  id: string; command: string; folder: string; on: boolean;
+  /** Why the last message got no answer. */
+  problem: string | null;
+}
+export interface KnownProgram { kind: string; name: string; command: string; installed: boolean }
+
+export interface LocalAgents {
+  programs(): Promise<KnownProgram[]>;
+  list(): Promise<LocalAgent[]>;
+  chooseFolder(): Promise<string | null>;
+  /** The system asks the person first. Null if they say no. */
+  add(input: { name: string; kind: string; command: string; folder: string }): Promise<string | null>;
+  switch(id: string, on: boolean): Promise<void>;
+  /** Returns a function that stops listening. */
+  listen(onChange: () => void): () => void;
+}
+
 /** Everything the interface needs from outside itself. Rust provides it in the app. */
 export interface Bridge {
   open(): Promise<Opened>;
@@ -19,6 +38,8 @@ export interface Bridge {
   openLink(url: string): Promise<void>;
   startsAtLogin(): Promise<boolean>;
   startAtLogin(on: boolean): Promise<void>;
+  /** Missing where programs can't run, as in a browser. */
+  local?: LocalAgents;
   /** Returns a function that stops listening. */
   listen(onEvent: (event: LiveEvent) => void, onConnection: (open: boolean) => void): () => void;
 }

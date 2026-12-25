@@ -55,7 +55,10 @@ function About({ chat }: { chat: Chat }) {
   const [removing, setRemoving] = useState<Member | null>(null);
   const [reporting, setReporting] = useState<Member | null>(null);
   const rename = useChange<string>((name) => ({ method: "PATCH", path: ["chats", chat.id], body: { name } }), [["chats"]]);
-  const remove = useChange<Member>((member) => ({ method: "DELETE", path: ["chats", chat.id, "members", member.type, member.id] }), [["chats"]]);
+  const remove = useChange<Member>((member) => ({ method: "DELETE", path: ["chats", chat.id, "members", member.type, member.id] }), [["chats"]], (_, { id }) => {
+    setRemoving(null);
+    if (id === me) openChat(null);
+  });
   const group = chat.kind === "group";
   // Anyone can leave or take their own agents out. Only the owner can remove others.
   const mayRemove = (member: Member) => (member.id === me ? !owner : owner || agents.some((agent) => agent.id === member.id));
@@ -96,7 +99,7 @@ function About({ chat }: { chat: Chat }) {
           busy={remove.isPending}
           error={remove.error}
           onClose={() => setRemoving(null)}
-          onConfirm={() => remove.mutate(removing, { onSuccess: () => { setRemoving(null); if (removing.id === me) openChat(null); } })}
+          onConfirm={() => remove.mutate(removing)}
         >
           {removing.id === me ? "You won't see its messages any more. A member can add you again." : "They will stop getting messages from this group. What they wrote stays."}
         </Confirm>

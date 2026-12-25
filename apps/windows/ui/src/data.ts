@@ -1,6 +1,7 @@
 // Server data for the screens. Live events keep it fresh.
 
 import {
+  hashKey,
   type InfiniteData,
   QueryClient,
   useInfiniteQuery,
@@ -19,12 +20,33 @@ export const queries = new QueryClient({
       // Live events say when something changed, so nothing needs to be asked for twice.
       staleTime: Infinity,
       refetchOnWindowFocus: false,
+      // The server may be on this computer or this network, so being offline doesn't matter.
+      networkMode: "always",
       retry: (count, error) => Failure.from(error).code === "network" && count < 3,
     },
   },
 });
 
 const PAGE = 50;
+
+const waiting = new Map<string, Promise<void>>();
+
+/**
+ * Ask again for something that changed. An answer already on its way may be older than
+ * the change, so then this asks once more after it, however many changes came in between.
+ */
+export function refresh(...queryKey: string[]): Promise<void> {
+  const ask = () => queries.invalidateQueries({ queryKey, exact: true });
+  const hash = hashKey(queryKey);
+  const query = queries.getQueryCache().get(hash);
+  if (query?.state.fetchStatus !== "fetching") return ask();
+  const next = waiting.get(hash) ?? Promise.resolve(query.promise).catch(() => {}).then(() => {
+    waiting.delete(hash);
+    return ask();
+  });
+  waiting.set(hash, next);
+  return next;
+}
 
 const get = <T,>(...path: string[]) => ({ queryKey: path, queryFn: () => bridge.api<T>("GET", path) });
 
@@ -58,10 +80,15 @@ export function useMessages(chat: string) {
   });
 }
 
-/** A change on the server. `refresh` names what it affects. */
+/**
+ * A change on the server. `affects` names what to ask for again. `then` runs after that,
+ * even if the button that started the change is no longer on screen. The callbacks of
+ * `mutate` don't, so they are only for the button's own screen.
+ */
 export function useChange<Input = void, Output = unknown>(
   request: (input: Input) => { method: Method; path: string[]; query?: Query; body?: unknown },
-  refresh: string[][] = [],
+  affects: string[][] = [],
+  then?: (output: Output, input: Input) => void,
 ) {
   return useMutation<Output, Failure, Input>({
     mutationFn: async (input) => {
@@ -72,61 +99,62 @@ export function useChange<Input = void, Output = unknown>(
         throw Failure.from(error);
       }
     },
-    onSettled: () => Promise.all(refresh.map((queryKey) => queries.invalidateQueries({ queryKey, exact: true }))),
+    onSettled: async (output, error, input) => {
+      await Promise.all(affects.map((queryKey) => refresh(...queryKey)));
+      if (!error) then?.(output as Output, input);
+    },
   });
 }
 
 /** Put a new message into its open chat. It can arrive twice: as an answer and live. */
 export function addMessage(message: Message): void {
-  queries.setQueryData<Pages>(messagesKey(message.chatId), (data) => {
-    const [newest, ...older] = data?.pages ?? [];
-    if (!data || !newest || newest.messages.some((known) => known.seq >= message.seq)) {
-      // Out of order or known already. The server's own order settles it.
-      if (newest && !newest.messages.some((known) => known.id === message.id)) {
-        void queries.invalidateQueries({ queryKey: messagesKey(message.chatId) });
-      }
-      return data;
-    }
-    return { ...data, pages: [{ ...newest, messages: [...newest.messages, message] }, ...older] };
-  });
+  const queryKey = messagesKey(message.chatId);
+  const data = queries.getQueryData<Pages>(queryKey);
+  const [newest, ...older] = data?.pages ?? [];
+  if (newest?.messages.some(({ id }) => id === message.id)) return;
+  const follows = newest?.messages.every(({ seq }) => seq < message.seq);
+  if (data && newest && follows) {
+    queries.setQueryData<Pages>(queryKey, { ...data, pages: [{ ...newest, messages: [...newest.messages, message] }, ...older] });
+  }
+  // Out of order, or an answer without it is on its way. The server's own order settles it.
+  if (!follows || queries.isFetching({ queryKey, exact: true })) void refresh(...queryKey);
 }
 
 export function onLive(event: LiveEvent): void {
-  const refresh = (...queryKey: string[]) => void queries.invalidateQueries({ queryKey, exact: true });
   switch (event.type) {
     case "message":
       addMessage(event.message);
-      refresh("chats");
-      refresh("chats", event.message.chatId, "work");
-      if (event.message.attachments.length) refresh("chats", event.message.chatId, "files");
+      void refresh("chats");
+      void refresh("chats", event.message.chatId, "work");
+      if (event.message.attachments.length) void refresh("chats", event.message.chatId, "files");
       break;
     case "recalled":
-      refresh("chats");
-      for (const part of ["messages", "work", "files"]) refresh("chats", event.chatId, part);
+      void refresh("chats");
+      for (const part of ["messages", "work", "files"]) void refresh("chats", event.chatId, part);
       break;
     case "work":
-      refresh("chats", event.chatId, "work");
-      refresh("chats");
+      void refresh("chats", event.chatId, "work");
+      void refresh("chats");
       break;
     case "space":
-      for (const part of ["notes", "tasks", "files"]) refresh("chats", event.chatId, part);
+      for (const part of ["notes", "tasks", "files"]) void refresh("chats", event.chatId, part);
       break;
     case "chat":
-      refresh("chats");
-      refresh("chats", event.chatId, "work");
+      void refresh("chats");
+      void refresh("chats", event.chatId, "work");
       break;
     case "read":
-      refresh("chats");
+      void refresh("chats");
       break;
     case "agents":
-      refresh("agents");
-      refresh("chats");
+      void refresh("agents");
+      void refresh("chats");
       break;
     case "friends":
-      for (const part of ["friends", "friend-requests", "invites", "blocks"]) refresh(part);
+      for (const part of ["friends", "friend-requests", "invites", "blocks"]) void refresh(part);
       break;
     case "resync":
-      void queries.invalidateQueries();
+      for (const { queryKey } of queries.getQueryCache().getAll()) void refresh(...(queryKey as string[]));
       break;
   }
 }

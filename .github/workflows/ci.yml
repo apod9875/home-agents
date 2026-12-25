@@ -93,6 +93,7 @@ jobs:
           workspaces: |
             .
             apps/windows/src-tauri
+          cache-on-failure: true
       - run: npm ci
         working-directory: apps/windows/ui
       - run: npm run build
@@ -114,8 +115,10 @@ jobs:
           program="$LOCALAPPDATA/Home Agents/home-agents.exe"
           ls "$LOCALAPPDATA/Home Agents"
           ../../target/debug/ha-server.exe &
-          tauri-driver --native-driver "$EDGEWEBDRIVER/msedgedriver.exe" &
-          until curl -sf http://127.0.0.1:8787/healthz && curl -sf http://127.0.0.1:4444/status; do sleep 0.5; done
+          # Names of variables ignore case on Windows, but not in bash.
+          edge=$(env | grep -i '^edgewebdriver=' | cut -d= -f2-)
+          tauri-driver --native-driver "$edge\\msedgedriver.exe" &
+          curl -sSf --retry 60 --retry-delay 1 --retry-all-errors http://127.0.0.1:8787/healthz http://127.0.0.1:4444/status
           cd ui && node e2e/installed.ts "$(cygpath -w "$program")" "$RUNNER_TEMP/pictures"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -124,6 +127,7 @@ jobs:
           path: ${{ runner.temp }}/pictures
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: windows-installer
           path: apps/windows/src-tauri/target/release/bundle/nsis/*-setup.exe

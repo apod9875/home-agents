@@ -70,7 +70,11 @@ export function Rail({ tickets, hint, onShow }: { tickets: Ticket[]; hint: strin
         <Sheet title="Who has the work" onClose={() => setListing(false)}>
           <ul className="slips">
             {inOrder.map((ticket) => (
-              <li key={ticket.agent.id}><Slip ticket={ticket} onShow={(messageId) => { setListing(false); onShow(messageId); }} /></li>
+              <li key={ticket.agent.id}><Slip ticket={ticket} onShow={(messageId) => {
+                setListing(false);
+                // The message can only take the focus once the sheet is gone.
+                requestAnimationFrame(() => onShow(messageId));
+              }} /></li>
             ))}
           </ul>
         </Sheet>

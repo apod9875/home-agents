@@ -32,6 +32,17 @@ export const tauriBridge: Bridge = {
   openLink: (url) => call("open_link", { url }),
   startsAtLogin: () => call("starts_at_login"),
   startAtLogin: (on) => call("start_at_login", { on }),
+  local: {
+    programs: () => call("known_programs"),
+    list: () => call("local_agents"),
+    chooseFolder: () => call("choose_folder"),
+    add: (input) => call("add_local_agent", { input }),
+    switch: (id, on) => call("switch_local_agent", { id, on }),
+    listen(onChange) {
+      const stop = listen("local-agents", onChange);
+      return () => void stop.then((unlisten) => unlisten());
+    },
+  },
   listen(onEvent, onConnection) {
     const stops = [
       listen<LiveEvent>("live", ({ payload }) => onEvent(payload)),

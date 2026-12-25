@@ -155,6 +155,11 @@ test("keys, a second device and the recovery key", async ({ page, browser }) => 
 
   await page.getByRole("button", { name: "Create a recovery key" }).click();
   const recovery = await page.getByText(/^har_/).innerText();
+  await page.getByRole("button", { name: "Agents", exact: true }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Replace the recovery key" }).click();
+  await expect(page.getByRole("dialog")).toContainText("stops working at once");
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
   const other = await (await browser.newContext()).newPage();
   await other.goto("/");
   await other.getByRole("button", { name: "Settings" }).click();
@@ -232,7 +237,8 @@ test("in a small window, details take the keyboard and give it back", async ({ p
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "1 more" }).click();
   await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(3);
-  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").getByRole("button", { name: /^Grace/ }).click();
+  await expect(page.getByRole("article").filter({ hasText: "@Ada @Alan @Grace start" })).toBeFocused();
 
   await page.getByRole("button", { name: "Show details" }).click();
   await expect(page.getByRole("button", { name: "Hide details" }).last()).toBeFocused();

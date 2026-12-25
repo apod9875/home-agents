@@ -91,10 +91,14 @@ function Devices() {
 }
 
 function Recovery() {
-  const { opened } = useSession();
-  const create = useChange<void, { recoveryKey: string }>(() => ({ method: "POST", path: ["me", "recovery-key"] }));
-  const has = opened.account.hasRecoveryKey;
+  const { opened, update } = useSession();
   const [replacing, setReplacing] = useState(false);
+  const create = useChange<void, { recoveryKey: string }>(() => ({ method: "POST", path: ["me", "recovery-key"] }), [], () => {
+    setReplacing(false);
+    // From now on, another key would cancel this one, so it has to ask first.
+    update({ hasRecoveryKey: true });
+  });
+  const has = opened.account.hasRecoveryKey;
   return (
     <Part title="Recovery key" about="If you lose every device, this key is the only way back to your account. Keep it somewhere safe, away from this computer.">
       {create.data ? (
@@ -108,7 +112,7 @@ function Recovery() {
       {has && !create.data && <p className="hint">You already have one. A new key stops the old one from working.</p>}
       {!replacing && <Problem error={create.error} />}
       {replacing && (
-        <Confirm title="Replace the recovery key?" action="Replace key" busy={create.isPending} error={create.error} onClose={() => setReplacing(false)} onConfirm={() => create.mutate(undefined, { onSuccess: () => setReplacing(false) })}>
+        <Confirm title="Replace the recovery key?" action="Replace key" busy={create.isPending} error={create.error} onClose={() => setReplacing(false)} onConfirm={() => create.mutate()}>
           The key you saved before stops working at once. You'll need to save the new one.
         </Confirm>
       )}

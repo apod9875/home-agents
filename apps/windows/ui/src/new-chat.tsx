@@ -61,12 +61,12 @@ export function NewChat({ onClose }: { onClose: () => void }) {
     method: "POST",
     path: ["chats"],
     body: { kind: group ? "group" : "direct", name: group ? name.trim() || null : null, members: toRefs(contacts, picked) },
-  }), [["chats"]]);
+  }), [["chats"]], ({ id }) => { openChat(id); onClose(); });
   return (
     <Sheet title="New chat" onClose={onClose}>
       <form onSubmit={(event) => {
         event.preventDefault();
-        create.mutate(undefined, { onSuccess: (chat) => { openChat(chat.id); onClose(); } });
+        create.mutate();
       }}>
         <PickMembers picked={picked} onChange={setPicked} onLeave={onClose} />
         {group && (

@@ -31,11 +31,11 @@ it("asks the server again when a message arrives out of order", () => {
   const refresh = vi.spyOn(queries, "invalidateQueries");
   addMessage(message(5));
   expect(shown()).toEqual([[3, 4, 6], [1]]);
-  expect(refresh).toHaveBeenCalledWith({ queryKey: key });
+  expect(refresh).toHaveBeenCalledWith({ queryKey: key, exact: true });
 });
 
 it("refreshes everything after missed events", () => {
-  const refresh = vi.spyOn(queries, "invalidateQueries");
+  queries.setQueryData(["agents"], []);
   onLive({ type: "resync" });
-  expect(refresh).toHaveBeenCalledWith();
+  expect(queries.getQueryCache().getAll().map(({ state }) => state.isInvalidated)).toEqual([true, true]);
 });

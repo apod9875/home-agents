@@ -26,7 +26,7 @@ export function Friends() {
   const decline = useChange<string>((id) => ({ method: "DELETE", path: ["friend-requests", id] }), REFRESH);
   const remove = useChange<string>((id) => ({ method: "DELETE", path: ["friends", id] }), REFRESH);
   const unblock = useChange<Member>(({ type, id }) => ({ method: "DELETE", path: ["blocks", type, id] }), REFRESH);
-  const chat = useChange<Friend, Chat>(({ id }) => ({ method: "POST", path: ["chats"], body: { kind: "direct", members: [{ type: "person", id }] } }), REFRESH);
+  const chat = useChange<Friend, Chat>(({ id }) => ({ method: "POST", path: ["chats"], body: { kind: "direct", members: [{ type: "person", id }] } }), REFRESH, ({ id }) => openChat(id));
   return (
     <main className="page">
       <header>
@@ -61,7 +61,7 @@ export function Friends() {
               <span>{friend.agents.length ? `Agents: ${friend.agents.map((agent) => agent.name).join(", ")}` : "No agents yet"}</span>
             </span>
             <Button look="quiet" onClick={() => setRemoving(friend)}>Remove</Button>
-            <Button busy={chat.isPending} onClick={() => chat.mutate(friend, { onSuccess: ({ id }) => openChat(id) })}>Message</Button>
+            <Button busy={chat.isPending} onClick={() => chat.mutate(friend)}>Message</Button>
           </li>
         ))}
       </ul>

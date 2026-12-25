@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { Agents } from "../src/agents";
@@ -30,7 +30,7 @@ it("the rail shows whole tickets in order, and finished work gives way first", a
   expect(onShow).toHaveBeenCalledWith("asked-Busy");
   await userEvent.click(screen.getByRole("button", { name: "1 more" }));
   await userEvent.click(screen.getByRole("button", { name: /Done/ }));
-  expect(onShow).toHaveBeenLastCalledWith("answer-Done");
+  await waitFor(() => expect(onShow).toHaveBeenLastCalledWith("answer-Done"));
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
