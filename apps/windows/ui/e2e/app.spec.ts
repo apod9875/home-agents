@@ -176,8 +176,10 @@ test("keys, a second device and the recovery key", async ({ page, browser }) => 
   await other.getByRole("button", { name: "Open that account" }).click();
   await expect(other.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Sara");
   await other.getByRole("textbox", { name: "Name", exact: true }).fill("Sara K");
+  // The button is off while it saves and after, so only the answer says that it is saved.
+  const saved = other.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/me") && response.ok());
   await other.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(other.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  await saved;
   await page.getByRole("button", { name: "Agents", exact: true }).click();
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Sara K");
