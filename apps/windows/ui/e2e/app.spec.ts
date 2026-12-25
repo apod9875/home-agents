@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { call, connect, group, owner, StageAgent } from "./stage";
 
 test("first launch, one copied message, and a first answer", async ({ page }) => {
@@ -238,7 +238,11 @@ test("in a small window, details take the keyboard and give it back", async ({ p
   await page.getByRole("button", { name: "1 more" }).click();
   await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(3);
   await page.getByRole("dialog").getByRole("button", { name: /^Grace/ }).click();
-  await expect(page.getByRole("article").filter({ hasText: "@Ada @Alan @Grace start" })).toBeFocused();
+  const found = page.getByRole("article").filter({ hasText: "@Ada @Alan @Grace start" });
+  await expect(found).toBeFocused();
+  // Without motion the ring that marks it can't fade, so it stays.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(found.locator(".message-main")).not.toHaveCSS("box-shadow", "none");
 
   await page.getByRole("button", { name: "Show details" }).click();
   await expect(page.getByRole("button", { name: "Hide details" }).last()).toBeFocused();
@@ -247,14 +251,21 @@ test("in a small window, details take the keyboard and give it back", async ({ p
   await expect(page.getByRole("button", { name: "Show details" })).toBeFocused();
 });
 
-test("a mirrored rail keeps its tickets in place when the details open", async ({ page }) => {
+test("a mirrored window puts everything on the other side, and its tickets stay in place", async ({ page }) => {
   await page.goto("/");
   const token = await owner(page);
   const agent = await connect(token, "Maker", "codex");
   await group(token, "Mirror", [agent]);
   await page.evaluate(() => { document.documentElement.dir = "rtl"; });
   await page.getByRole("button", { name: /Mirror/ }).click();
-  await page.getByRole("combobox", { name: "Message" }).fill("@Maker start");
+  const middle = async (part: Locator) => {
+    const box = await part.boundingBox();
+    return box ? box.x + box.width / 2 : 0;
+  };
+  const message = page.getByRole("combobox", { name: "Message" });
+  await message.pressSequentially("@Ma");
+  expect(await middle(page.getByRole("listbox"))).toBeGreaterThan(await middle(message));
+  await message.fill("@Maker start");
   await page.keyboard.press("Enter");
   const ticket = page.getByRole("region", { name: "Who has the work" }).getByRole("listitem");
   await expect(ticket).toContainText("Waiting");
@@ -262,6 +273,9 @@ test("a mirrored rail keeps its tickets in place when the details open", async (
   await page.getByRole("button", { name: "Show details" }).click();
   await expect(page.getByRole("tab", { name: "About" })).toBeVisible();
   expect(await ticket.evaluate((element) => element.getAnimations().length)).toBe(0);
+  await page.setViewportSize({ width: 760, height: 600 });
+  const details = await page.getByRole("complementary", { name: "Chat details" }).boundingBox();
+  expect(details?.x).toBeLessThan(20);
 });
 
 test("a removed device says so and offers a way back", async ({ page }) => {

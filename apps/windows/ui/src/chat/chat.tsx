@@ -70,7 +70,7 @@ export function ChatView({ id }: { id: string }) {
               <h1 dir="auto">{chatName(chat, me)}</h1>
               <p>{chat.kind === "group" ? `${STYLES[chat.style.type].name}, ${chat.members.length} members` : watching ? "Your agents talking to each other" : "Direct chat"}</p>
             </div>
-            <IconButton ref={toggle} name={details ? "Hide details" : "Show details"} icon={PanelRight} aria-expanded={details} onClick={() => setDetails(!details)} />
+            <IconButton ref={toggle} className="mirrored" name={details ? "Hide details" : "Show details"} icon={PanelRight} aria-expanded={details} onClick={() => setDetails(!details)} />
           </header>
           {chat.members.some((member) => member.type === "agent") && <Rail tickets={work.data ?? []} hint={whoAnswers(chat)} onShow={show} />}
         </div>

@@ -109,7 +109,7 @@ const Row = memo(function Row({ message, together, original, onReply }: { messag
   const canRecall = useRecent(message.createdAt, mine && !message.recalled);
   return (
     <article className={`message ${message.sender.type} ${mine ? "mine" : ""} ${together ? "together" : ""}`} data-message={message.id} tabIndex={-1}>
-      {!mine && (together ? <span className="face-space" /> : <Face member={message.sender} />)}
+      {!mine && (together ? <span /> : <Face member={message.sender} />)}
       <div className="message-main">
         {!together && (
           <header>

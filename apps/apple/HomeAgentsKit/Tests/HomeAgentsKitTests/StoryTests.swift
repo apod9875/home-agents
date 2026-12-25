@@ -47,6 +47,13 @@ private final class MemoryVault: Vault, @unchecked Sendable {
     func save(_ token: String, for server: String) { lock.withLock { tokens[server] = token } }
 }
 
+/// Settings that never reach the disk.
+private final class MemorySettings: UserDefaults {
+    private var values: [String: Any] = [:]
+    override func string(forKey key: String) -> String? { values[key] as? String }
+    override func set(_ value: Any?, forKey key: String) { values[key] = value }
+}
+
 /// An agent that connects with the copied message, as a real one would.
 private struct StageAgent {
     let id: String
@@ -76,7 +83,7 @@ private struct StageAgent {
 }
 
 @MainActor private func launch(_ server: String, _ vault: MemoryVault = MemoryVault()) async throws -> (Session, Home) {
-    let settings = try #require(UserDefaults(suiteName: "home-agents-tests-\(UUID().uuidString)"))
+    let settings = MemorySettings()
     settings.set(server, forKey: "server")
     let session = Session(vault: vault, settings: settings, deviceName: "Test")
     await session.open()

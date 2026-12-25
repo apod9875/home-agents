@@ -17,7 +17,13 @@ export async function call<T = any>(method: string, path: string, token: string,
 
 export class StageAgent {
   private cursor: number | undefined;
-  private constructor(readonly name: string, readonly id: string, readonly token: string) {}
+  readonly name: string;
+  readonly id: string;
+  readonly token: string;
+
+  private constructor(name: string, id: string, token: string) {
+    [this.name, this.id, this.token] = [name, id, token];
+  }
 
   /** `message` is what the app's Copy button put on the clipboard. */
   static async connect(message: string, name: string, kind: string, intro = ""): Promise<StageAgent> {

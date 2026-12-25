@@ -45,8 +45,11 @@ export interface Bridge {
 }
 
 export class Failure extends Error {
-  constructor(readonly code: string, message: string) {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
     super(message);
+    this.code = code;
   }
 
   /** The bridge fails with `{ code, message }`. Anything else is a fault in the app. */

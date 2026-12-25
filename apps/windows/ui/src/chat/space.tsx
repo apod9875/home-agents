@@ -27,7 +27,7 @@ export function SharedTasks({ chat }: { chat: Chat }) {
   if (!tasks.data) return tasks.error ? <Problem error={Failure.from(tasks.error)} /> : <Loading rows={3} />;
   return (
     <>
-      <form className="add" onSubmit={(event) => { event.preventDefault(); add.mutate(undefined, { onSuccess: () => setTitle("") }); }}>
+      <form onSubmit={(event) => { event.preventDefault(); add.mutate(undefined, { onSuccess: () => setTitle("") }); }}>
         <Field name="New task">{(id) => <input id={id} value={title} required maxLength={200} onChange={({ target }) => setTitle(target.value)} />}</Field>
         <Field name="For">
           {(id) => (

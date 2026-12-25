@@ -7,7 +7,8 @@ import { defineConfig } from "@playwright/test";
 const port = Number(process.env.HA_STAGE_PORT ?? 8791);
 const server = `http://127.0.0.1:${port}`;
 const app = `http://localhost:${port + 1}`;
-const data = process.env.HA_STAGE_DATA ?? mkdtempSync(join(tmpdir(), "home-agents-e2e-"));
+// Every worker loads this file too, and finds the folder here.
+const data = (process.env.HA_STAGE_DATA ??= mkdtempSync(join(tmpdir(), "home-agents-e2e-")));
 const program = join(import.meta.dirname, "../../../target/debug", process.platform === "win32" ? "ha-server.exe" : "ha-server");
 
 export default defineConfig({

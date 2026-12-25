@@ -1,0 +1,1430 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T11:18:41.303Z",
+  "title": "Design System: Home Agents",
+  "extensions": {
+    "notes": [
+      "Ground truth is apps/windows/ui/src/styles.css. srgb values are conversions of the OKLCH source.",
+      "tonalRamp values are synthesized for the design panel. The product does not use them."
+    ],
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "oklch(0.885 0.014 232)",
+        "srgb": "#D0DBE1",
+        "tonalRamp": [
+          "oklch(0.15 0.007 232)",
+          "oklch(0.265 0.011 232)",
+          "oklch(0.38 0.014 232)",
+          "oklch(0.495 0.014 232)",
+          "oklch(0.61 0.014 232)",
+          "oklch(0.725 0.013 232)",
+          "oklch(0.84 0.008 232)",
+          "oklch(0.95 0.004 232)"
+        ],
+        "purpose": "Top of the window ground",
+        "scheme": "light"
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Ground, dark",
+        "canonical": "oklch(0.285 0.02 240)",
+        "srgb": "#212C33",
+        "tonalRamp": [
+          "oklch(0.15 0.01 240)",
+          "oklch(0.265 0.016 240)",
+          "oklch(0.38 0.02 240)",
+          "oklch(0.495 0.02 240)",
+          "oklch(0.61 0.02 240)",
+          "oklch(0.725 0.018 240)",
+          "oklch(0.84 0.012 240)",
+          "oklch(0.95 0.006 240)"
+        ],
+        "purpose": "Top of the window ground",
+        "scheme": "dark"
+      },
+      "ground-low": {
+        "role": "neutral",
+        "displayName": "Ground low",
+        "canonical": "oklch(0.835 0.018 235)",
+        "srgb": "#BECBD3",
+        "tonalRamp": [
+          "oklch(0.15 0.009 235)",
+          "oklch(0.265 0.014 235)",
+          "oklch(0.38 0.018 235)",
+          "oklch(0.495 0.018 235)",
+          "oklch(0.61 0.018 235)",
+          "oklch(0.725 0.016 235)",
+          "oklch(0.84 0.011 235)",
+          "oklch(0.95 0.005 235)"
+        ],
+        "purpose": "Bottom of the window ground",
+        "scheme": "light"
+      },
+      "ground-low-dark": {
+        "role": "neutral",
+        "displayName": "Ground low, dark",
+        "canonical": "oklch(0.235 0.018 243)",
+        "srgb": "#171F26",
+        "tonalRamp": [
+          "oklch(0.15 0.009 243)",
+          "oklch(0.265 0.014 243)",
+          "oklch(0.38 0.018 243)",
+          "oklch(0.495 0.018 243)",
+          "oklch(0.61 0.018 243)",
+          "oklch(0.725 0.016 243)",
+          "oklch(0.84 0.011 243)",
+          "oklch(0.95 0.005 243)"
+        ],
+        "purpose": "Bottom of the window ground",
+        "scheme": "dark"
+      },
+      "lamp": {
+        "role": "neutral",
+        "displayName": "Lamp",
+        "canonical": "oklch(0.975 0.045 78)",
+        "srgb": "#FFF4D6",
+        "tonalRamp": [
+          "oklch(0.15 0.022 78)",
+          "oklch(0.265 0.036 78)",
+          "oklch(0.38 0.045 78)",
+          "oklch(0.495 0.045 78)",
+          "oklch(0.61 0.045 78)",
+          "oklch(0.725 0.041 78)",
+          "oklch(0.84 0.027 78)",
+          "oklch(0.95 0.013 78)"
+        ],
+        "purpose": "Warm light from above, at the top of the ground only",
+        "scheme": "light"
+      },
+      "lamp-dark": {
+        "role": "neutral",
+        "displayName": "Lamp, dark",
+        "canonical": "oklch(0.43 0.05 66)",
+        "srgb": "#634A32",
+        "tonalRamp": [
+          "oklch(0.15 0.025 66)",
+          "oklch(0.265 0.04 66)",
+          "oklch(0.38 0.05 66)",
+          "oklch(0.495 0.05 66)",
+          "oklch(0.61 0.05 66)",
+          "oklch(0.725 0.045 66)",
+          "oklch(0.84 0.03 66)",
+          "oklch(0.95 0.015 66)"
+        ],
+        "purpose": "Warm light from above, at the top of the ground only",
+        "scheme": "dark"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(0.235 0.022 245)",
+        "srgb": "#151F28",
+        "tonalRamp": [
+          "oklch(0.15 0.011 245)",
+          "oklch(0.265 0.018 245)",
+          "oklch(0.38 0.022 245)",
+          "oklch(0.495 0.022 245)",
+          "oklch(0.61 0.022 245)",
+          "oklch(0.725 0.02 245)",
+          "oklch(0.84 0.013 245)",
+          "oklch(0.95 0.007 245)"
+        ],
+        "purpose": "Main text, unread counts",
+        "scheme": "light"
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink, dark",
+        "canonical": "oklch(0.945 0.008 230)",
+        "srgb": "#E8EEF1",
+        "tonalRamp": [
+          "oklch(0.15 0.004 230)",
+          "oklch(0.265 0.006 230)",
+          "oklch(0.38 0.008 230)",
+          "oklch(0.495 0.008 230)",
+          "oklch(0.61 0.008 230)",
+          "oklch(0.725 0.007 230)",
+          "oklch(0.84 0.005 230)",
+          "oklch(0.95 0.002 230)"
+        ],
+        "purpose": "Main text, unread counts",
+        "scheme": "dark"
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink soft",
+        "canonical": "oklch(0.405 0.022 243)",
+        "srgb": "#3F4B54",
+        "tonalRamp": [
+          "oklch(0.15 0.011 243)",
+          "oklch(0.265 0.018 243)",
+          "oklch(0.38 0.022 243)",
+          "oklch(0.495 0.022 243)",
+          "oklch(0.61 0.022 243)",
+          "oklch(0.725 0.02 243)",
+          "oklch(0.84 0.013 243)",
+          "oklch(0.95 0.007 243)"
+        ],
+        "purpose": "Secondary text, times, hints, placeholders",
+        "scheme": "light"
+      },
+      "ink-soft-dark": {
+        "role": "neutral",
+        "displayName": "Ink soft, dark",
+        "canonical": "oklch(0.825 0.016 235)",
+        "srgb": "#BCC8CF",
+        "tonalRamp": [
+          "oklch(0.15 0.008 235)",
+          "oklch(0.265 0.013 235)",
+          "oklch(0.38 0.016 235)",
+          "oklch(0.495 0.016 235)",
+          "oklch(0.61 0.016 235)",
+          "oklch(0.725 0.014 235)",
+          "oklch(0.84 0.01 235)",
+          "oklch(0.95 0.005 235)"
+        ],
+        "purpose": "Secondary text, times, hints, placeholders",
+        "scheme": "dark"
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Glass",
+        "canonical": "oklch(0.985 0.006 230 / 0.56)",
+        "srgb": "#F6FBFD",
+        "alpha": 0.56,
+        "purpose": "Fill of bars and panels, over a blur",
+        "scheme": "light"
+      },
+      "glass-dark": {
+        "role": "neutral",
+        "displayName": "Glass, dark",
+        "canonical": "oklch(0.39 0.02 240 / 0.5)",
+        "srgb": "#3C474F",
+        "alpha": 0.5,
+        "purpose": "Fill of bars and panels, over a blur",
+        "scheme": "dark"
+      },
+      "glass-solid": {
+        "role": "neutral",
+        "displayName": "Glass solid",
+        "canonical": "oklch(0.955 0.008 232)",
+        "srgb": "#EBF1F5",
+        "tonalRamp": [
+          "oklch(0.15 0.004 232)",
+          "oklch(0.265 0.006 232)",
+          "oklch(0.38 0.008 232)",
+          "oklch(0.495 0.008 232)",
+          "oklch(0.61 0.008 232)",
+          "oklch(0.725 0.007 232)",
+          "oklch(0.84 0.005 232)",
+          "oklch(0.95 0.002 232)"
+        ],
+        "purpose": "Opaque glass: sheets, popups, overlays, and every fallback",
+        "scheme": "light"
+      },
+      "glass-solid-dark": {
+        "role": "neutral",
+        "displayName": "Glass solid, dark",
+        "canonical": "oklch(0.3 0.018 240)",
+        "srgb": "#262F36",
+        "tonalRamp": [
+          "oklch(0.15 0.009 240)",
+          "oklch(0.265 0.014 240)",
+          "oklch(0.38 0.018 240)",
+          "oklch(0.495 0.018 240)",
+          "oklch(0.61 0.018 240)",
+          "oklch(0.725 0.016 240)",
+          "oklch(0.84 0.011 240)",
+          "oklch(0.95 0.005 240)"
+        ],
+        "purpose": "Opaque glass: sheets, popups, overlays, and every fallback",
+        "scheme": "dark"
+      },
+      "glass-edge": {
+        "role": "neutral",
+        "displayName": "Glass edge",
+        "canonical": "oklch(1 0 0 / 0.9)",
+        "srgb": "#FFFFFF",
+        "alpha": 0.9,
+        "purpose": "Bright top edge of glass",
+        "scheme": "light"
+      },
+      "glass-edge-dark": {
+        "role": "neutral",
+        "displayName": "Glass edge, dark",
+        "canonical": "oklch(1 0 0 / 0.26)",
+        "srgb": "#FFFFFF",
+        "alpha": 0.26,
+        "purpose": "Bright top edge of glass",
+        "scheme": "dark"
+      },
+      "glass-low-edge": {
+        "role": "neutral",
+        "displayName": "Glass low edge",
+        "canonical": "oklch(0.45 0.03 240 / 0.16)",
+        "srgb": "#465865",
+        "alpha": 0.16,
+        "purpose": "Bottom edge of glass",
+        "scheme": "light"
+      },
+      "glass-low-edge-dark": {
+        "role": "neutral",
+        "displayName": "Glass low edge, dark",
+        "canonical": "oklch(0 0 0 / 0.4)",
+        "srgb": "#000000",
+        "alpha": 0.4,
+        "purpose": "Bottom edge of glass",
+        "scheme": "dark"
+      },
+      "shade": {
+        "role": "neutral",
+        "displayName": "Shade",
+        "canonical": "oklch(0.36 0.04 240 / 0.2)",
+        "srgb": "#294050",
+        "alpha": 0.2,
+        "purpose": "All shadows",
+        "scheme": "light"
+      },
+      "shade-dark": {
+        "role": "neutral",
+        "displayName": "Shade, dark",
+        "canonical": "oklch(0.08 0.02 240 / 0.55)",
+        "srgb": "#000205",
+        "alpha": 0.55,
+        "purpose": "All shadows",
+        "scheme": "dark"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "oklch(0.4 0.03 240 / 0.2)",
+        "srgb": "#394A56",
+        "alpha": 0.2,
+        "purpose": "Dividers",
+        "scheme": "light"
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Line, dark",
+        "canonical": "oklch(0.9 0.02 230 / 0.18)",
+        "srgb": "#D1E1E9",
+        "alpha": 0.18,
+        "purpose": "Dividers",
+        "scheme": "dark"
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "oklch(1 0 0 / 0.62)",
+        "srgb": "#FFFFFF",
+        "alpha": 0.62,
+        "purpose": "Inside of fields",
+        "scheme": "light"
+      },
+      "well-dark": {
+        "role": "neutral",
+        "displayName": "Well, dark",
+        "canonical": "oklch(0.17 0.015 242 / 0.62)",
+        "srgb": "#0A1015",
+        "alpha": 0.62,
+        "purpose": "Inside of fields",
+        "scheme": "dark"
+      },
+      "bubble": {
+        "role": "neutral",
+        "displayName": "Bubble",
+        "canonical": "oklch(1 0 0 / 0.62)",
+        "srgb": "#FFFFFF",
+        "alpha": 0.62,
+        "purpose": "Another person's bubble, cards",
+        "scheme": "light"
+      },
+      "bubble-dark": {
+        "role": "neutral",
+        "displayName": "Bubble, dark",
+        "canonical": "oklch(0.38 0.02 240 / 0.72)",
+        "srgb": "#39444C",
+        "alpha": 0.72,
+        "purpose": "Another person's bubble, cards",
+        "scheme": "dark"
+      },
+      "bubble-hover": {
+        "role": "neutral",
+        "displayName": "Bubble hover",
+        "canonical": "oklch(1 0 0 / 0.82)",
+        "srgb": "#FFFFFF",
+        "alpha": 0.82,
+        "purpose": "Card under the pointer",
+        "scheme": "light"
+      },
+      "bubble-hover-dark": {
+        "role": "neutral",
+        "displayName": "Bubble hover, dark",
+        "canonical": "oklch(0.415 0.022 240 / 0.72)",
+        "srgb": "#414E57",
+        "alpha": 0.72,
+        "purpose": "Card under the pointer",
+        "scheme": "dark"
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field line",
+        "canonical": "oklch(0.52 0.03 240)",
+        "srgb": "#5A6C79",
+        "tonalRamp": [
+          "oklch(0.15 0.015 240)",
+          "oklch(0.265 0.024 240)",
+          "oklch(0.38 0.03 240)",
+          "oklch(0.495 0.03 240)",
+          "oklch(0.61 0.03 240)",
+          "oklch(0.725 0.027 240)",
+          "oklch(0.84 0.018 240)",
+          "oklch(0.95 0.009 240)"
+        ],
+        "purpose": "Field borders, composer focus line",
+        "scheme": "light"
+      },
+      "field-line-dark": {
+        "role": "neutral",
+        "displayName": "Field line, dark",
+        "canonical": "oklch(0.66 0.02 235)",
+        "srgb": "#87949D",
+        "tonalRamp": [
+          "oklch(0.15 0.01 235)",
+          "oklch(0.265 0.016 235)",
+          "oklch(0.38 0.02 235)",
+          "oklch(0.495 0.02 235)",
+          "oklch(0.61 0.02 235)",
+          "oklch(0.725 0.018 235)",
+          "oklch(0.84 0.012 235)",
+          "oklch(0.95 0.006 235)"
+        ],
+        "purpose": "Field borders, composer focus line",
+        "scheme": "dark"
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Hover",
+        "canonical": "oklch(0.4 0.04 240 / 0.09)",
+        "srgb": "#344B5B",
+        "alpha": 0.09,
+        "purpose": "Any quiet surface under the pointer, quotes, inline code",
+        "scheme": "light"
+      },
+      "hover-dark": {
+        "role": "neutral",
+        "displayName": "Hover, dark",
+        "canonical": "oklch(0.95 0.01 230 / 0.065)",
+        "srgb": "#E8F0F4",
+        "alpha": 0.065,
+        "purpose": "Any quiet surface under the pointer, quotes, inline code",
+        "scheme": "dark"
+      },
+      "chosen": {
+        "role": "neutral",
+        "displayName": "Chosen",
+        "canonical": "oklch(1 0 0 / 0.72)",
+        "srgb": "#FFFFFF",
+        "alpha": 0.72,
+        "purpose": "The selected row, tab or page, and plain buttons",
+        "scheme": "light"
+      },
+      "chosen-dark": {
+        "role": "neutral",
+        "displayName": "Chosen, dark",
+        "canonical": "oklch(0.95 0.01 230 / 0.1)",
+        "srgb": "#E8F0F4",
+        "alpha": 0.1,
+        "purpose": "The selected row, tab or page, and plain buttons",
+        "scheme": "dark"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(0.985 0.009 95)",
+        "srgb": "#FCFAF3",
+        "tonalRamp": [
+          "oklch(0.15 0.004 95)",
+          "oklch(0.265 0.007 95)",
+          "oklch(0.38 0.009 95)",
+          "oklch(0.495 0.009 95)",
+          "oklch(0.61 0.009 95)",
+          "oklch(0.725 0.008 95)",
+          "oklch(0.84 0.005 95)",
+          "oklch(0.95 0.003 95)"
+        ],
+        "purpose": "Tickets, files, secrets, the \"at work\" tag",
+        "scheme": "light"
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Paper, dark",
+        "canonical": "oklch(0.905 0.014 90)",
+        "srgb": "#E3DFD5",
+        "tonalRamp": [
+          "oklch(0.15 0.007 90)",
+          "oklch(0.265 0.011 90)",
+          "oklch(0.38 0.014 90)",
+          "oklch(0.495 0.014 90)",
+          "oklch(0.61 0.014 90)",
+          "oklch(0.725 0.013 90)",
+          "oklch(0.84 0.008 90)",
+          "oklch(0.95 0.004 90)"
+        ],
+        "purpose": "Tickets, files, secrets, the \"at work\" tag",
+        "scheme": "dark"
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Paper ink",
+        "canonical": "oklch(0.245 0.02 245)",
+        "srgb": "#182229",
+        "tonalRamp": [
+          "oklch(0.15 0.01 245)",
+          "oklch(0.265 0.016 245)",
+          "oklch(0.38 0.02 245)",
+          "oklch(0.495 0.02 245)",
+          "oklch(0.61 0.02 245)",
+          "oklch(0.725 0.018 245)",
+          "oklch(0.84 0.012 245)",
+          "oklch(0.95 0.006 245)"
+        ],
+        "purpose": "Text on paper",
+        "scheme": "both"
+      },
+      "paper-soft": {
+        "role": "neutral",
+        "displayName": "Paper soft",
+        "canonical": "oklch(0.415 0.022 243)",
+        "srgb": "#424D57",
+        "tonalRamp": [
+          "oklch(0.15 0.011 243)",
+          "oklch(0.265 0.018 243)",
+          "oklch(0.38 0.022 243)",
+          "oklch(0.495 0.022 243)",
+          "oklch(0.61 0.022 243)",
+          "oklch(0.725 0.02 243)",
+          "oklch(0.84 0.013 243)",
+          "oklch(0.95 0.007 243)"
+        ],
+        "purpose": "Secondary text on paper",
+        "scheme": "both"
+      },
+      "copper": {
+        "role": "primary",
+        "displayName": "Copper",
+        "canonical": "oklch(0.505 0.13 43)",
+        "srgb": "#9F461D",
+        "tonalRamp": [
+          "oklch(0.15 0.065 43)",
+          "oklch(0.265 0.104 43)",
+          "oklch(0.38 0.13 43)",
+          "oklch(0.495 0.13 43)",
+          "oklch(0.61 0.13 43)",
+          "oklch(0.725 0.117 43)",
+          "oklch(0.84 0.078 43)",
+          "oklch(0.95 0.039 43)"
+        ],
+        "purpose": "Fill of the main action, focus ring, checked boxes",
+        "scheme": "light"
+      },
+      "copper-dark": {
+        "role": "primary",
+        "displayName": "Copper, dark",
+        "canonical": "oklch(0.785 0.115 58)",
+        "srgb": "#F0A66C",
+        "tonalRamp": [
+          "oklch(0.15 0.058 58)",
+          "oklch(0.265 0.092 58)",
+          "oklch(0.38 0.115 58)",
+          "oklch(0.495 0.115 58)",
+          "oklch(0.61 0.115 58)",
+          "oklch(0.725 0.104 58)",
+          "oklch(0.84 0.069 58)",
+          "oklch(0.95 0.035 58)"
+        ],
+        "purpose": "Fill of the main action, focus ring, checked boxes",
+        "scheme": "dark"
+      },
+      "copper-deep": {
+        "role": "primary",
+        "displayName": "Copper deep",
+        "canonical": "oklch(0.42 0.115 42)",
+        "srgb": "#7E320F",
+        "tonalRamp": [
+          "oklch(0.15 0.058 42)",
+          "oklch(0.265 0.092 42)",
+          "oklch(0.38 0.115 42)",
+          "oklch(0.495 0.115 42)",
+          "oklch(0.61 0.115 42)",
+          "oklch(0.725 0.104 42)",
+          "oklch(0.84 0.069 42)",
+          "oklch(0.95 0.035 42)"
+        ],
+        "purpose": "Text and icons you can act on, main action under the pointer",
+        "scheme": "light"
+      },
+      "copper-deep-dark": {
+        "role": "primary",
+        "displayName": "Copper deep, dark",
+        "canonical": "oklch(0.85 0.095 62)",
+        "srgb": "#FBC08D",
+        "tonalRamp": [
+          "oklch(0.15 0.048 62)",
+          "oklch(0.265 0.076 62)",
+          "oklch(0.38 0.095 62)",
+          "oklch(0.495 0.095 62)",
+          "oklch(0.61 0.095 62)",
+          "oklch(0.725 0.086 62)",
+          "oklch(0.84 0.057 62)",
+          "oklch(0.95 0.028 62)"
+        ],
+        "purpose": "Text and icons you can act on, main action under the pointer",
+        "scheme": "dark"
+      },
+      "on-copper": {
+        "role": "primary",
+        "displayName": "On copper",
+        "canonical": "oklch(0.99 0.006 80)",
+        "srgb": "#FEFBF7",
+        "tonalRamp": [
+          "oklch(0.15 0.003 80)",
+          "oklch(0.265 0.005 80)",
+          "oklch(0.38 0.006 80)",
+          "oklch(0.495 0.006 80)",
+          "oklch(0.61 0.006 80)",
+          "oklch(0.725 0.005 80)",
+          "oklch(0.84 0.004 80)",
+          "oklch(0.95 0.002 80)"
+        ],
+        "purpose": "Text and icons on copper",
+        "scheme": "light"
+      },
+      "on-copper-dark": {
+        "role": "primary",
+        "displayName": "On copper, dark",
+        "canonical": "oklch(0.22 0.04 50)",
+        "srgb": "#291508",
+        "tonalRamp": [
+          "oklch(0.15 0.02 50)",
+          "oklch(0.265 0.032 50)",
+          "oklch(0.38 0.04 50)",
+          "oklch(0.495 0.04 50)",
+          "oklch(0.61 0.04 50)",
+          "oklch(0.725 0.036 50)",
+          "oklch(0.84 0.024 50)",
+          "oklch(0.95 0.012 50)"
+        ],
+        "purpose": "Text and icons on copper",
+        "scheme": "dark"
+      },
+      "danger": {
+        "role": "danger",
+        "displayName": "Danger",
+        "canonical": "oklch(0.475 0.165 22)",
+        "srgb": "#A5232F",
+        "tonalRamp": [
+          "oklch(0.15 0.083 22)",
+          "oklch(0.265 0.132 22)",
+          "oklch(0.38 0.165 22)",
+          "oklch(0.495 0.165 22)",
+          "oklch(0.61 0.165 22)",
+          "oklch(0.725 0.149 22)",
+          "oklch(0.84 0.099 22)",
+          "oklch(0.95 0.05 22)"
+        ],
+        "purpose": "Text of a destructive action or a problem",
+        "scheme": "light"
+      },
+      "danger-dark": {
+        "role": "danger",
+        "displayName": "Danger, dark",
+        "canonical": "oklch(0.8 0.105 22)",
+        "srgb": "#FAA29F",
+        "tonalRamp": [
+          "oklch(0.15 0.052 22)",
+          "oklch(0.265 0.084 22)",
+          "oklch(0.38 0.105 22)",
+          "oklch(0.495 0.105 22)",
+          "oklch(0.61 0.105 22)",
+          "oklch(0.725 0.095 22)",
+          "oklch(0.84 0.063 22)",
+          "oklch(0.95 0.032 22)"
+        ],
+        "purpose": "Text of a destructive action or a problem",
+        "scheme": "dark"
+      },
+      "danger-wash": {
+        "role": "danger",
+        "displayName": "Danger wash",
+        "canonical": "oklch(0.6 0.19 22 / 0.13)",
+        "srgb": "#DA4149",
+        "alpha": 0.13,
+        "purpose": "Fill behind danger text",
+        "scheme": "light"
+      },
+      "danger-wash-dark": {
+        "role": "danger",
+        "displayName": "Danger wash, dark",
+        "canonical": "oklch(0.7 0.17 22 / 0.17)",
+        "srgb": "#F66C6D",
+        "alpha": 0.17,
+        "purpose": "Fill behind danger text",
+        "scheme": "dark"
+      },
+      "good": {
+        "role": "neutral",
+        "displayName": "Good",
+        "canonical": "oklch(0.44 0.1 155)",
+        "srgb": "#136239",
+        "tonalRamp": [
+          "oklch(0.15 0.05 155)",
+          "oklch(0.265 0.08 155)",
+          "oklch(0.38 0.1 155)",
+          "oklch(0.495 0.1 155)",
+          "oklch(0.61 0.1 155)",
+          "oklch(0.725 0.09 155)",
+          "oklch(0.84 0.06 155)",
+          "oklch(0.95 0.03 155)"
+        ],
+        "purpose": "\"Done\" on a ticket. Used on paper only",
+        "scheme": "both"
+      },
+      "mine": {
+        "role": "neutral",
+        "displayName": "Mine",
+        "canonical": "oklch(0.33 0.03 243)",
+        "srgb": "#283744",
+        "tonalRamp": [
+          "oklch(0.15 0.015 243)",
+          "oklch(0.265 0.024 243)",
+          "oklch(0.38 0.03 243)",
+          "oklch(0.495 0.03 243)",
+          "oklch(0.61 0.03 243)",
+          "oklch(0.725 0.027 243)",
+          "oklch(0.84 0.018 243)",
+          "oklch(0.95 0.009 243)"
+        ],
+        "purpose": "Your own bubble",
+        "scheme": "light"
+      },
+      "mine-dark": {
+        "role": "neutral",
+        "displayName": "Mine, dark",
+        "canonical": "oklch(0.46 0.03 238)",
+        "srgb": "#495B67",
+        "tonalRamp": [
+          "oklch(0.15 0.015 238)",
+          "oklch(0.265 0.024 238)",
+          "oklch(0.38 0.03 238)",
+          "oklch(0.495 0.03 238)",
+          "oklch(0.61 0.03 238)",
+          "oklch(0.725 0.027 238)",
+          "oklch(0.84 0.018 238)",
+          "oklch(0.95 0.009 238)"
+        ],
+        "purpose": "Your own bubble",
+        "scheme": "dark"
+      },
+      "on-mine": {
+        "role": "neutral",
+        "displayName": "On mine",
+        "canonical": "oklch(0.98 0.005 230)",
+        "srgb": "#F5F9FB",
+        "tonalRamp": [
+          "oklch(0.15 0.003 230)",
+          "oklch(0.265 0.004 230)",
+          "oklch(0.38 0.005 230)",
+          "oklch(0.495 0.005 230)",
+          "oklch(0.61 0.005 230)",
+          "oklch(0.725 0.005 230)",
+          "oklch(0.84 0.003 230)",
+          "oklch(0.95 0.002 230)"
+        ],
+        "purpose": "Text in your own bubble",
+        "scheme": "both"
+      },
+      "code-ground": {
+        "role": "neutral",
+        "displayName": "Code ground",
+        "canonical": "oklch(0.27 0.02 245)",
+        "srgb": "#1E2830",
+        "tonalRamp": [
+          "oklch(0.15 0.01 245)",
+          "oklch(0.265 0.016 245)",
+          "oklch(0.38 0.02 245)",
+          "oklch(0.495 0.02 245)",
+          "oklch(0.61 0.02 245)",
+          "oklch(0.725 0.018 245)",
+          "oklch(0.84 0.012 245)",
+          "oklch(0.95 0.006 245)"
+        ],
+        "purpose": "Code blocks",
+        "scheme": "light"
+      },
+      "code-ground-dark": {
+        "role": "neutral",
+        "displayName": "Code ground, dark",
+        "canonical": "oklch(0.17 0.014 245)",
+        "srgb": "#0A1015",
+        "tonalRamp": [
+          "oklch(0.15 0.007 245)",
+          "oklch(0.265 0.011 245)",
+          "oklch(0.38 0.014 245)",
+          "oklch(0.495 0.014 245)",
+          "oklch(0.61 0.014 245)",
+          "oklch(0.725 0.013 245)",
+          "oklch(0.84 0.008 245)",
+          "oklch(0.95 0.004 245)"
+        ],
+        "purpose": "Code blocks",
+        "scheme": "dark"
+      },
+      "on-code": {
+        "role": "neutral",
+        "displayName": "On code",
+        "canonical": "oklch(0.93 0.01 230)",
+        "srgb": "#E1E9ED",
+        "tonalRamp": [
+          "oklch(0.15 0.005 230)",
+          "oklch(0.265 0.008 230)",
+          "oklch(0.38 0.01 230)",
+          "oklch(0.495 0.01 230)",
+          "oklch(0.61 0.01 230)",
+          "oklch(0.725 0.009 230)",
+          "oklch(0.84 0.006 230)",
+          "oklch(0.95 0.003 230)"
+        ],
+        "purpose": "Text in code blocks",
+        "scheme": "both"
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim",
+        "canonical": "oklch(0.3 0.03 240 / 0.3)",
+        "srgb": "#20303B",
+        "alpha": 0.3,
+        "purpose": "Behind an open sheet",
+        "scheme": "light"
+      },
+      "scrim-dark": {
+        "role": "neutral",
+        "displayName": "Scrim, dark",
+        "canonical": "oklch(0.08 0.02 240 / 0.55)",
+        "srgb": "#000205",
+        "alpha": 0.55,
+        "purpose": "Behind an open sheet",
+        "scheme": "dark"
+      },
+      "label-0": {
+        "role": "label",
+        "displayName": "Blue",
+        "canonical": "oklch(0.45 0.12 250)",
+        "srgb": "#0E5794",
+        "tonalRamp": [
+          "oklch(0.15 0.06 250)",
+          "oklch(0.265 0.096 250)",
+          "oklch(0.38 0.12 250)",
+          "oklch(0.495 0.12 250)",
+          "oklch(0.61 0.12 250)",
+          "oklch(0.725 0.108 250)",
+          "oklch(0.84 0.072 250)",
+          "oklch(0.95 0.036 250)"
+        ],
+        "scheme": "both",
+        "letters": "#F9FCFE"
+      },
+      "label-1": {
+        "role": "label",
+        "displayName": "Yellow",
+        "canonical": "oklch(0.86 0.15 92)",
+        "srgb": "#F4CD4B",
+        "tonalRamp": [
+          "oklch(0.15 0.075 92)",
+          "oklch(0.265 0.12 92)",
+          "oklch(0.38 0.15 92)",
+          "oklch(0.495 0.15 92)",
+          "oklch(0.61 0.15 92)",
+          "oklch(0.725 0.135 92)",
+          "oklch(0.84 0.09 92)",
+          "oklch(0.95 0.045 92)"
+        ],
+        "scheme": "both",
+        "letters": "#2E220B"
+      },
+      "label-2": {
+        "role": "label",
+        "displayName": "Red",
+        "canonical": "oklch(0.49 0.17 24)",
+        "srgb": "#AC262C",
+        "tonalRamp": [
+          "oklch(0.15 0.085 24)",
+          "oklch(0.265 0.136 24)",
+          "oklch(0.38 0.17 24)",
+          "oklch(0.495 0.17 24)",
+          "oklch(0.61 0.17 24)",
+          "oklch(0.725 0.153 24)",
+          "oklch(0.84 0.102 24)",
+          "oklch(0.95 0.051 24)"
+        ],
+        "scheme": "both",
+        "letters": "#F9FCFE"
+      },
+      "label-3": {
+        "role": "label",
+        "displayName": "Brown",
+        "canonical": "oklch(0.4 0.06 55)",
+        "srgb": "#613F27",
+        "tonalRamp": [
+          "oklch(0.15 0.03 55)",
+          "oklch(0.265 0.048 55)",
+          "oklch(0.38 0.06 55)",
+          "oklch(0.495 0.06 55)",
+          "oklch(0.61 0.06 55)",
+          "oklch(0.725 0.054 55)",
+          "oklch(0.84 0.036 55)",
+          "oklch(0.95 0.018 55)"
+        ],
+        "scheme": "light",
+        "letters": "#F9FCFE"
+      },
+      "label-3-dark": {
+        "role": "label",
+        "displayName": "Brown, dark",
+        "canonical": "oklch(0.48 0.075 55)",
+        "srgb": "#7E5232",
+        "tonalRamp": [
+          "oklch(0.15 0.037 55)",
+          "oklch(0.265 0.06 55)",
+          "oklch(0.38 0.075 55)",
+          "oklch(0.495 0.075 55)",
+          "oklch(0.61 0.075 55)",
+          "oklch(0.725 0.068 55)",
+          "oklch(0.84 0.045 55)",
+          "oklch(0.95 0.022 55)"
+        ],
+        "scheme": "dark",
+        "letters": "#F9FCFE"
+      },
+      "label-4": {
+        "role": "label",
+        "displayName": "Green",
+        "canonical": "oklch(0.46 0.1 152)",
+        "srgb": "#22683B",
+        "tonalRamp": [
+          "oklch(0.15 0.05 152)",
+          "oklch(0.265 0.08 152)",
+          "oklch(0.38 0.1 152)",
+          "oklch(0.495 0.1 152)",
+          "oklch(0.61 0.1 152)",
+          "oklch(0.725 0.09 152)",
+          "oklch(0.84 0.06 152)",
+          "oklch(0.95 0.03 152)"
+        ],
+        "scheme": "both",
+        "letters": "#F9FCFE"
+      },
+      "label-5": {
+        "role": "label",
+        "displayName": "Orange",
+        "canonical": "oklch(0.77 0.14 62)",
+        "srgb": "#F39E4C",
+        "tonalRamp": [
+          "oklch(0.15 0.07 62)",
+          "oklch(0.265 0.112 62)",
+          "oklch(0.38 0.14 62)",
+          "oklch(0.495 0.14 62)",
+          "oklch(0.61 0.14 62)",
+          "oklch(0.725 0.126 62)",
+          "oklch(0.84 0.084 62)",
+          "oklch(0.95 0.042 62)"
+        ],
+        "scheme": "both",
+        "letters": "#341A09"
+      },
+      "label-6": {
+        "role": "label",
+        "displayName": "Graphite",
+        "canonical": "oklch(0.3 0.015 250)",
+        "srgb": "#282F35",
+        "tonalRamp": [
+          "oklch(0.15 0.007 250)",
+          "oklch(0.265 0.012 250)",
+          "oklch(0.38 0.015 250)",
+          "oklch(0.495 0.015 250)",
+          "oklch(0.61 0.015 250)",
+          "oklch(0.725 0.013 250)",
+          "oklch(0.84 0.009 250)",
+          "oklch(0.95 0.004 250)"
+        ],
+        "scheme": "light",
+        "letters": "#F9FCFE"
+      },
+      "label-6-dark": {
+        "role": "label",
+        "displayName": "Graphite, dark",
+        "canonical": "oklch(0.51 0.018 250)",
+        "srgb": "#5F6770",
+        "tonalRamp": [
+          "oklch(0.15 0.009 250)",
+          "oklch(0.265 0.014 250)",
+          "oklch(0.38 0.018 250)",
+          "oklch(0.495 0.018 250)",
+          "oklch(0.61 0.018 250)",
+          "oklch(0.725 0.016 250)",
+          "oklch(0.84 0.011 250)",
+          "oklch(0.95 0.005 250)"
+        ],
+        "scheme": "dark",
+        "letters": "#F9FCFE"
+      },
+      "label-7": {
+        "role": "label",
+        "displayName": "Purple",
+        "canonical": "oklch(0.45 0.13 320)",
+        "srgb": "#743981",
+        "tonalRamp": [
+          "oklch(0.15 0.065 320)",
+          "oklch(0.265 0.104 320)",
+          "oklch(0.38 0.13 320)",
+          "oklch(0.495 0.13 320)",
+          "oklch(0.61 0.13 320)",
+          "oklch(0.725 0.117 320)",
+          "oklch(0.84 0.078 320)",
+          "oklch(0.95 0.039 320)"
+        ],
+        "scheme": "both",
+        "letters": "#F9FCFE"
+      },
+      "on-label": {
+        "role": "label",
+        "displayName": "On label",
+        "canonical": "oklch(0.99 0.005 230)",
+        "srgb": "#F9FCFE",
+        "tonalRamp": [
+          "oklch(0.15 0.003 230)",
+          "oklch(0.265 0.004 230)",
+          "oklch(0.38 0.005 230)",
+          "oklch(0.495 0.005 230)",
+          "oklch(0.61 0.005 230)",
+          "oklch(0.725 0.005 230)",
+          "oklch(0.84 0.003 230)",
+          "oklch(0.95 0.002 230)"
+        ],
+        "scheme": "both"
+      },
+      "on-label-1": {
+        "role": "label",
+        "displayName": "On yellow",
+        "canonical": "oklch(0.26 0.04 80)",
+        "srgb": "#2E220B",
+        "tonalRamp": [
+          "oklch(0.15 0.02 80)",
+          "oklch(0.265 0.032 80)",
+          "oklch(0.38 0.04 80)",
+          "oklch(0.495 0.04 80)",
+          "oklch(0.61 0.04 80)",
+          "oklch(0.725 0.036 80)",
+          "oklch(0.84 0.024 80)",
+          "oklch(0.95 0.012 80)"
+        ],
+        "scheme": "both"
+      },
+      "on-label-5": {
+        "role": "label",
+        "displayName": "On orange",
+        "canonical": "oklch(0.25 0.05 50)",
+        "srgb": "#341A09",
+        "tonalRamp": [
+          "oklch(0.15 0.025 50)",
+          "oklch(0.265 0.04 50)",
+          "oklch(0.38 0.05 50)",
+          "oklch(0.495 0.05 50)",
+          "oklch(0.61 0.05 50)",
+          "oklch(0.725 0.045 50)",
+          "oklch(0.84 0.03 50)",
+          "oklch(0.95 0.015 50)"
+        ],
+        "scheme": "both"
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "The name of a page."
+      },
+      "chat-title": {
+        "displayName": "Chat title",
+        "purpose": "The name of the open chat."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "Sections, sheets and empty screens."
+      },
+      "sub-title": {
+        "displayName": "Sub title",
+        "purpose": "Small headings."
+      },
+      "day": {
+        "displayName": "Day",
+        "purpose": "The day between messages."
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "The tabs in the details."
+      },
+      "ticket-name": {
+        "displayName": "Ticket name",
+        "purpose": "The agent's name on a ticket."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "Names in rows, cards and messages."
+      },
+      "face": {
+        "displayName": "Face",
+        "purpose": "Initials on a tile or a circle."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Messages and everything else."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Button text."
+      },
+      "field-label": {
+        "displayName": "Field label",
+        "purpose": "The name above a field."
+      },
+      "preview": {
+        "displayName": "Preview",
+        "purpose": "The last message in a chat row."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Times, hints and secondary lines."
+      },
+      "ticket-meta": {
+        "displayName": "Ticket meta",
+        "purpose": "A ticket's status and text."
+      },
+      "count": {
+        "displayName": "Count",
+        "purpose": "Unread counts and the \"at work\" tag."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks."
+      },
+      "secret": {
+        "displayName": "Secret",
+        "purpose": "Setup messages, codes and keys."
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass",
+        "value": "inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px color-mix(in oklch, var(--glass-edge) 34%, transparent), inset 0 -1px 0 var(--glass-low-edge), 0 1px 2px var(--shade), 0 10px 28px -14px var(--shade)",
+        "purpose": "Every glass surface."
+      },
+      {
+        "name": "ticket",
+        "value": "0 1px 1px var(--shade), 0 8px 16px -9px var(--shade)",
+        "purpose": "Tickets hanging from the bar."
+      },
+      {
+        "name": "resting",
+        "value": "0 1px 2px var(--shade)",
+        "purpose": "Cards, files, and the chosen row, tab or page."
+      },
+      {
+        "name": "main-action",
+        "value": "inset 0 1px 0 oklch(1 0 0 / 0.28), 0 1px 2px var(--shade)",
+        "purpose": "The main button."
+      },
+      {
+        "name": "message-actions",
+        "value": "0 1px 3px var(--shade)",
+        "purpose": "The small bar of actions on a message."
+      },
+      {
+        "name": "composer-focus",
+        "value": "inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-low-edge), 0 0 0 1.5px var(--field-line), 0 10px 28px -14px var(--shade)",
+        "purpose": "The composer while typing."
+      }
+    ],
+    "glass": {
+      "fill": "var(--glass)",
+      "backdropFilter": "blur(22px) saturate(1.7) brightness(1.03)",
+      "reducedTransparency": {
+        "fill": "var(--glass-solid)",
+        "backdropFilter": "none"
+      },
+      "moreContrast": {
+        "fill": "var(--glass-solid)",
+        "backdropFilter": "none",
+        "border": "1.5px var(--field-line), replacing every glass shadow",
+        "inkSoft": "var(--ink)",
+        "line": "var(--field-line)"
+      }
+    },
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Anything that moves."
+      },
+      {
+        "name": "ticket-move",
+        "value": "240ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "A ticket slides to its new place.",
+        "reduced": "No animation"
+      },
+      {
+        "name": "ticket-arrive",
+        "value": "200ms ease-out, from 10px above and transparent",
+        "purpose": "A new ticket.",
+        "reduced": "No animation"
+      },
+      {
+        "name": "sheet-arrive",
+        "value": "200ms cubic-bezier(0.2, 0.8, 0.2, 1), from 10px below and transparent",
+        "purpose": "A sheet opens.",
+        "reduced": "1ms"
+      },
+      {
+        "name": "ticket-hover",
+        "value": "180ms cubic-bezier(0.2, 0.8, 0.2, 1), 2px down",
+        "purpose": "Pointer over a ticket.",
+        "reduced": "1ms"
+      },
+      {
+        "name": "press",
+        "value": "150ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.97",
+        "purpose": "A button is pressed.",
+        "reduced": "1ms"
+      },
+      {
+        "name": "surface",
+        "value": "150ms ease",
+        "purpose": "Background changes under the pointer.",
+        "reduced": "1ms"
+      },
+      {
+        "name": "message-actions",
+        "value": "120ms ease",
+        "purpose": "Actions on a message fade in.",
+        "reduced": "1ms"
+      },
+      {
+        "name": "found",
+        "value": "1200ms ease-out, held to 60%",
+        "purpose": "Marks the message a ticket leads to.",
+        "reduced": "The ring stays still while the message has the focus"
+      },
+      {
+        "name": "breathe",
+        "value": "1400ms ease-in-out, alternating, opacity 1 to 0.45",
+        "purpose": "Loading rows.",
+        "reduced": "Once, 1ms"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "details-overlay",
+        "value": "1040px",
+        "purpose": "Below it, the details cover the chat."
+      },
+      {
+        "name": "narrow",
+        "value": "860px",
+        "purpose": "Below it, the sidebar is 236px and pages have 14px sides."
+      }
+    ],
+    "labelRule": {
+      "source": "docs/spec.md AGT-8",
+      "steps": "hash = 0; for each byte: hash = (hash * 31 + byte) mod 2^32; label = hash mod 8",
+      "examples": {
+        "": 0,
+        "a": 1,
+        "ab": 1,
+        "0199f0c2-5b7e-7c3a-9f41-3d2c1b0a9e8f": 5
+      }
+    },
+    "rail": {
+      "order": [
+        "waiting",
+        "working",
+        "done"
+      ],
+      "ticketWidth": 184,
+      "gap": 8,
+      "sideInset": 12,
+      "whole": "floor((room + 8) / 192), at least 1",
+      "givesWayFirst": "done",
+      "rightToLeft": "mirrored"
+    }
+  },
+  "components": [
+    {
+      "name": "Main Button",
+      "kind": "button",
+      "refersTo": "button-main",
+      "description": "The one action a screen is for.",
+      "html": "<button class=\"ds-main\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg>Connect an agent</button>",
+      "css": ".ds-main { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 14px; border: 0; border-radius: 17px; font: 600 14px/1.5 var(--text); white-space: nowrap; transition: background 150ms, scale 150ms var(--ease); background: var(--copper); color: var(--on-copper); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.28), 0 1px 2px var(--shade); } .ds-main svg { width: 16px; height: 16px; } .ds-main:hover:not(:disabled) { background: var(--copper-deep); } .ds-main:active:not(:disabled) { scale: 0.97; } .ds-main:disabled { opacity: 0.55; } .ds-main:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; }"
+    },
+    {
+      "name": "Plain Button",
+      "kind": "button",
+      "refersTo": "button-plain",
+      "description": "Any other action that needs a shape.",
+      "html": "<button class=\"ds-plain\">Add a device</button>",
+      "css": ".ds-plain { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 14px; border: 0; border-radius: 17px; font: 600 14px/1.5 var(--text); white-space: nowrap; transition: background 150ms, scale 150ms var(--ease); background: var(--chosen); color: var(--copper-deep); box-shadow: inset 0 0 0 1px var(--line); } .ds-plain svg { width: 16px; height: 16px; } .ds-plain:hover:not(:disabled) { background: var(--glass-solid); } .ds-plain:active:not(:disabled) { scale: 0.97; } .ds-plain:disabled { opacity: 0.55; } .ds-plain:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "An action repeated in a list.",
+      "html": "<button class=\"ds-quiet\">Remove</button>",
+      "css": ".ds-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 28px; padding: 3px 10px; border: 0; border-radius: 17px; font: 600 14px/1.5 var(--text); white-space: nowrap; transition: background 150ms, scale 150ms var(--ease); background: none; color: var(--copper-deep); } .ds-quiet svg { width: 16px; height: 16px; } .ds-quiet:hover:not(:disabled) { background: var(--hover); } .ds-quiet:active:not(:disabled) { scale: 0.97; } .ds-quiet:disabled { opacity: 0.55; } .ds-quiet:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Something that is hard or impossible to undo.",
+      "html": "<button class=\"ds-danger\">Remove agent</button>",
+      "css": ".ds-danger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 14px; border: 0; border-radius: 17px; font: 600 14px/1.5 var(--text); white-space: nowrap; transition: background 150ms, scale 150ms var(--ease); background: var(--danger-wash); color: var(--danger); } .ds-danger svg { width: 16px; height: 16px; } .ds-danger:hover:not(:disabled) { background: color-mix(in oklch, var(--danger-wash), var(--danger) 14%); } .ds-danger:active:not(:disabled) { scale: 0.97; } .ds-danger:disabled { opacity: 0.55; } .ds-danger:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A labelled field with a hint.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-f\">Name</label><input id=\"ds-f\" value=\"Example\"><p>Your friends and agents see this name.</p></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font: 14px/1.5 var(--text); color: var(--ink); } .ds-field label { font-weight: 600; font-size: 13px; } .ds-field p { margin: 0; font-size: 12.5px; color: var(--ink-soft); } .ds-field input { box-sizing: border-box; width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--field-line); border-radius: 9px; background: var(--well); color: inherit; font: inherit; } .ds-field input:disabled { opacity: 0.7; } .ds-field input:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; }"
+    },
+    {
+      "name": "Page Switch",
+      "kind": "nav",
+      "refersTo": "nav-item-chosen",
+      "description": "The four pages at the top of the glass sidebar.",
+      "html": "<nav class=\"ds-nav\"><button aria-current=\"page\">Chats</button><button>Agents</button><button>Friends</button><button>Settings</button></nav>",
+      "css": ".ds-nav { box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 292px; padding: 8px; border-radius: 18px; background: var(--glass); backdrop-filter: blur(22px) saturate(1.7) brightness(1.03); box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px color-mix(in oklch, var(--glass-edge) 34%, transparent), inset 0 -1px 0 var(--glass-low-edge), 0 1px 2px var(--shade), 0 10px 28px -14px var(--shade); } .ds-nav button { min-height: 36px; padding: 6px 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 14px/1.5 var(--text); text-align: start; transition: background 150ms; } .ds-nav button:hover, .ds-nav button:active { background: var(--hover); } .ds-nav button[aria-current] { background: var(--chosen); font-weight: 600; box-shadow: 0 1px 2px var(--shade); } .ds-nav button:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; } @media (prefers-reduced-transparency: reduce) { .ds-nav { background: var(--glass-solid); backdrop-filter: none; } }"
+    },
+    {
+      "name": "Ticket Rail",
+      "kind": "custom",
+      "refersTo": "ticket",
+      "description": "Who has the work: waiting, working, done, from start to end.",
+      "html": "<section class=\"ds-rail\"><div class=\"ds-rail-bar\"></div><ol><li><button class=\"ds-ticket ds-waiting\"><span class=\"ds-tile\" style=\"background:var(--ds-l7)\">CH</span><span class=\"ds-ticket-name\">Checker</span><span class=\"ds-ticket-status\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2\"/></svg>Waiting<time>now</time></span><span class=\"ds-ticket-text\">Example request</span></button></li><li><button class=\"ds-ticket ds-working\"><span class=\"ds-tile\" style=\"background:var(--ds-l4)\">BU</span><span class=\"ds-ticket-name\">Builder</span><span class=\"ds-ticket-status\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 4l14 8-14 8z\"/></svg>Working<time>4 min</time></span><span class=\"ds-ticket-text\">Example request</span></button></li><li><button class=\"ds-ticket ds-done\"><span class=\"ds-tile\" style=\"background:var(--ds-l0)\">WR</span><span class=\"ds-ticket-name\">Writer</span><span class=\"ds-ticket-status\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Done<time>2:10 PM</time></span><span class=\"ds-ticket-text\">Example request</span></button></li></ol></section>",
+      "css": ".ds-rail { --ds-l7: oklch(0.45 0.13 320); --ds-l4: oklch(0.46 0.1 152); --ds-l0: oklch(0.45 0.12 250); position: relative; display: flex; align-items: flex-start; padding: 0 12px; } .ds-rail-bar { position: absolute; inset: 0 0 auto; height: 14px; margin-top: 1px; z-index: 1; border-radius: 0 0 8px 8px; pointer-events: none; background: var(--glass); backdrop-filter: blur(22px) saturate(1.7) brightness(1.03); box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px color-mix(in oklch, var(--glass-edge) 34%, transparent), inset 0 -1px 0 var(--glass-low-edge), 0 1px 2px var(--shade), 0 10px 28px -14px var(--shade); } .ds-rail ol { list-style: none; display: flex; gap: 8px; margin: 0; padding: 6px 0 0; } .ds-rail li { flex: 0 0 184px; } .ds-ticket { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 1px 8px; width: 100%; padding: 15px 10px 9px; border: 0; border-radius: 0 0 5px 5px; background: var(--paper); color: var(--paper-ink); text-align: start; box-shadow: 0 1px 1px var(--shade), 0 8px 16px -9px var(--shade); transition: translate 180ms var(--ease); } .ds-ticket:hover { translate: 0 2px; } .ds-ticket:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; } .ds-ticket:active { translate: 0 2px; } .ds-ticket .ds-tile { display: inline-grid; place-items: center; flex: none; font-family: var(--title); font-weight: 640; font-stretch: 80%; line-height: 1; width: 24px; height: 24px; margin-top: 2px; border-radius: 5px; font-size: 10.5px; color: oklch(0.99 0.005 230); grid-row: span 2; align-self: start; } .ds-ticket-name { font: 660 15px/1.25 var(--title); font-stretch: 84%; } .ds-ticket-status { display: flex; align-items: center; gap: 4px; font: 600 12.5px/1.35 var(--text); } .ds-ticket-status svg { width: 13px; height: 13px; stroke-width: 2.4; } .ds-ticket-status time { margin-inline-start: auto; color: var(--paper-soft); font-weight: 400; font-variant-numeric: tabular-nums; } .ds-waiting .ds-ticket-status { color: var(--paper-soft); } .ds-working .ds-ticket-status svg { fill: currentColor; } .ds-done .ds-ticket-status { color: var(--good); } .ds-ticket-text { grid-column: 1 / -1; margin-top: 4px; color: var(--paper-soft); font: 12.5px/1.35 var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } @media (prefers-reduced-motion: reduce) { .ds-ticket { transition: none; } }"
+    },
+    {
+      "name": "Faces",
+      "kind": "custom",
+      "refersTo": "tile",
+      "description": "Square tiles for agents, circles for people.",
+      "html": "<span class=\"ds-face ds-agent\" style=\"background:oklch(0.46 0.1 152)\">BU</span> <span class=\"ds-face ds-person\" style=\"background:oklch(0.45 0.12 250)\">OM</span>",
+      "css": ".ds-face { display: inline-grid; place-items: center; flex: none; font-family: var(--title); font-weight: 640; font-stretch: 80%; line-height: 1; width: 34px; height: 34px; font-size: 13px; color: oklch(0.99 0.005 230); } .ds-agent { border-radius: 7px; } .ds-person { border-radius: 50%; }"
+    },
+    {
+      "name": "Message Bubbles",
+      "kind": "custom",
+      "refersTo": "bubble-mine",
+      "description": "People write in bubbles. An agent's answer has none.",
+      "html": "<div class=\"ds-thread\"><p class=\"ds-agent-text\">An agent answers in plain text on the ground.</p><p class=\"ds-other\">A person writes in a bubble.</p><p class=\"ds-mine\">You write in a dark one.</p></div>",
+      "css": ".ds-thread { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; font: 14px/1.5 var(--text); color: var(--ink); } .ds-thread p { margin: 0; } .ds-agent-text { max-width: 76ch; } .ds-other, .ds-mine { max-width: 62ch; padding: 8px 13px; } .ds-other { border-radius: 5px 16px 16px 16px; background: var(--bubble); } .ds-mine { align-self: flex-end; border-radius: 16px 5px 16px 16px; background: light-dark(oklch(0.33 0.03 243), oklch(0.46 0.03 238)); color: oklch(0.98 0.005 230); }"
+    },
+    {
+      "name": "Composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "Glass at the foot of a chat, with Send at its end.",
+      "html": "<form class=\"ds-composer\"><button type=\"button\" class=\"ds-icon\" aria-label=\"Attach files\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21 11-9 9a6 6 0 0 1-8.500-8.500l9-9a4 4 0 0 1 5.700 5.700l-9 9a2 2 0 0 1-2.800-2.800l8.300-8.300\"/></svg></button><textarea rows=\"1\" placeholder=\"Write a message\" aria-label=\"Message\"></textarea><button type=\"button\" class=\"ds-send\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7M12 19V5\"/></svg>Send</button></form>",
+      "css": ".ds-composer { display: flex; align-items: flex-end; gap: 6px; max-width: 892px; padding: 8px; border-radius: 26px; background: var(--glass); backdrop-filter: blur(22px) saturate(1.7) brightness(1.03); box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px color-mix(in oklch, var(--glass-edge) 34%, transparent), inset 0 -1px 0 var(--glass-low-edge), 0 1px 2px var(--shade), 0 10px 28px -14px var(--shade); } .ds-composer:focus-within { box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-low-edge), 0 0 0 1.5px var(--field-line), 0 10px 28px -14px var(--shade); } .ds-composer textarea { flex: 1; box-sizing: border-box; min-height: 36px; padding: 7px 8px; border: 0; outline: none; resize: none; background: none; color: var(--ink); font: 14px/22px var(--text); } .ds-composer textarea::placeholder { color: var(--ink-soft); opacity: 1; } .ds-icon { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--copper-deep); transition: background 150ms; } .ds-icon svg { width: 18px; height: 18px; } .ds-icon:hover, .ds-icon:active { background: var(--hover); } .ds-icon:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; } .ds-send { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 14px; border: 0; border-radius: 17px; font: 600 14px/1.5 var(--text); white-space: nowrap; transition: background 150ms, scale 150ms var(--ease); background: var(--copper); color: var(--on-copper); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.28), 0 1px 2px var(--shade); } .ds-send svg { width: 16px; height: 16px; } .ds-send:hover:not(:disabled) { background: var(--copper-deep); } .ds-send:active:not(:disabled) { scale: 0.97; } .ds-send:disabled { opacity: 0.55; } .ds-send:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; } @media (prefers-reduced-transparency: reduce) { .ds-composer { background: var(--glass-solid); backdrop-filter: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kitchen Pass",
+    "overview": "The pass is the counter where a kitchen shows who has which order. Here it is a rail above the conversation. Paper tickets hang from a glass bar and move one way, from waiting, to working, to done.\n\nThe room is cool steel with one soft warm light from above. Bars and panels are clear glass. Paper is for things that get handed over: tickets, files, setup messages and secrets. Copper marks what you can act on.\n\nThe rest stays standard: a sidebar, a thread, a composer, and the usual controls of each platform. The world gives the type, the colours, the density and the rail. It doesn't change how a button or a field works.\n\nThis file describes the Windows interface as built, in `apps/windows/ui`. The iPhone, Mac and Android apps carry over the same roles and rules with their own controls. Sizes are CSS pixels, measured for a pointer at a desk. Sizes for touch have not been designed yet.",
+    "keyCharacteristics": [
+      "Cool steel ground, one warm light at the top.",
+      "Clear glass for bars and panels, with an opaque twin for every case where glass can't be used.",
+      "Paper tickets on a rail that moves one way.",
+      "Copper for actions.",
+      "Square tiles for agents, circles for people.",
+      "Condensed titles and names, the system face for everything you read."
+    ],
+    "rules": [
+      {
+        "name": "The Copper Rule",
+        "body": "Copper means you can act here. It fills the main action and colours the text and icons of other actions, and it also draws the keyboard focus ring, checked boxes and selected text. It never decorates, and it never shows who has the work or how it went.",
+        "section": "colors"
+      },
+      {
+        "name": "The Large Target Rule",
+        "body": "Rows, cards, tickets, files, tabs and pages are actions too, but they keep ink text. Their shape says they can be pressed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Signs Rule",
+        "body": "Colour never works alone. A status has a word and an icon, a member has initials and a shape, and a problem says what went wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Names and Titles Rule",
+        "body": "Archivo is for titles, names, tabs, days, initials and bold text. Messages, controls and hints use the system face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Columns Rule",
+        "body": "Times, counts, code and table cells use figures of equal width, so numbers line up.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Edge Rule",
+        "body": "Messages fade to 12% as they pass under the rail and the composer. Nothing readable competes with the text on the glass.",
+        "section": "layout"
+      },
+      {
+        "name": "The Start and End Rule",
+        "body": "Place things by start and end, never by left and right. In right-to-left the whole layout mirrors: sidebar, tiles, rail, details and Send. The one exception is code, which always starts at the left, so its copy button stays at the right.",
+        "section": "layout"
+      },
+      {
+        "name": "The Opaque Twin Rule",
+        "body": "Text that floats over other text gets `glass-solid`: sheets, the mention list, the details over the chat, \"Newest\" and \"more\". Clear glass is for bars and panels that have their own place.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Tile and Circle Rule",
+        "body": "An agent is a square tile and a person is a circle, everywhere and at every size. Tiles are 24, 34 and 44px with 5, 7 and 9px corners. Circles have the same sizes.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** read an agent's label from its id with the AGT-8 rule, and check it against the four examples above.",
+      "**Do** give every glass surface its `glass-solid` twin for reduced transparency and more contrast.",
+      "**Do** keep waiting, working and done in that order from start to end, and mirror it in right-to-left.",
+      "**Do** show whole tickets only, and count the rest.",
+      "**Do** show every status with its word and its icon.",
+      "**Do** use square tiles for agents and circles for people at every size.",
+      "**Do** put text that floats over other text on `glass-solid`.",
+      "**Do** measure contrast again on each platform. System glass is not this glass."
+    ],
+    "donts": [
+      "**Don't** use copper for a status, a label or decoration.",
+      "**Don't** use `good` off paper. It has one value, made for a light surface.",
+      "**Don't** put a problem message straight on the ground. Give it `glass-solid` behind the wash.",
+      "**Don't** set messages, controls or hints in Archivo.",
+      "**Don't** put an agent's answer in a bubble.",
+      "**Don't** animate a ticket when only the width of the window changed."
+    ]
+  }
+}

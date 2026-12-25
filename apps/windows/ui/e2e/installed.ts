@@ -22,7 +22,11 @@ async function driver(method: string, path: string, body?: unknown): Promise<any
 }
 
 class App {
-  private constructor(private readonly path: string) {}
+  private readonly path: string;
+
+  private constructor(path: string) {
+    this.path = path;
+  }
 
   static async open(): Promise<App> {
     const capabilities = { alwaysMatch: { "tauri:options": { application: program } } };
