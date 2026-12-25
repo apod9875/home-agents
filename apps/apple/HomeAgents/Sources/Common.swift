@@ -234,16 +234,16 @@ struct ProblemBanner: View {
 
 struct EmptyState: View {
     let title: String
-    var body: String?
+    var detail: String?
     @Environment(\.palette) private var p
-    init(_ title: String, _ body: String? = nil) {
+    init(_ title: String, _ detail: String? = nil) {
         self.title = title
-        self.body = body
+        self.detail = detail
     }
     var body: some View {
         VStack(spacing: 6) {
             Text(title).font(.headline).foregroundStyle(p.ink)
-            if let body { Text(body).font(.callout).foregroundStyle(p.inkSoft).multilineTextAlignment(.center) }
+            if let detail { Text(detail).font(.callout).foregroundStyle(p.inkSoft).multilineTextAlignment(.center) }
         }
         .frame(maxWidth: .infinity)
         .padding(24)

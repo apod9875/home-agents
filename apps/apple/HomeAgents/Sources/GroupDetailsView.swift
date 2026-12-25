@@ -161,7 +161,7 @@ private struct NotesSheet: View {
     @Environment(\.palette) private var p
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
-    @State private var body = ""
+    @State private var noteBody = ""
     @State private var act = Runner()
 
     var body: some View {
@@ -169,10 +169,10 @@ private struct NotesSheet: View {
             Form {
                 Section("New note") {
                     Field(text: $title, prompt: "Title")
-                    Field(text: $body, prompt: "Text", multiline: true)
+                    Field(text: $noteBody, prompt: "Text", multiline: true)
                     Btn("Add note", kind: .main, busy: act.busy, enabled: !title.trimmingCharacters(in: .whitespaces).isEmpty) {
-                        act.run(onDone: { title = ""; self.body = "" }) {
-                            try await convo.saveNote(title: title.trimmingCharacters(in: .whitespaces), body: self.body.trimmingCharacters(in: .whitespaces), url: nil)
+                        act.run(onDone: { title = ""; noteBody = "" }) {
+                            try await convo.saveNote(title: title.trimmingCharacters(in: .whitespaces), body: noteBody.trimmingCharacters(in: .whitespaces), url: nil)
                         }
                     }
                     if let error = act.error { ProblemBanner(error) }
