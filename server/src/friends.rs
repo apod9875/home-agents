@@ -333,7 +333,8 @@ pub async fn accept_invite(
     Body(input): Body<AcceptInvite>,
 ) -> ApiResult<Json<Friend>> {
     let (account_id, _) = who.owner_device()?;
-    state.code_limit.check(&peer.ip().to_string())?;
+    let address = peer.ip().to_string();
+    state.code_limit.check(&address)?;
     let invalid = || ApiError::new(StatusCode::NOT_FOUND, "invite_invalid", "That invite isn't valid or has expired.");
     let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
     let from: String = sqlx::query_scalar("SELECT account_id FROM invites WHERE code_hash = ? AND expires_at > ?")
@@ -351,6 +352,7 @@ pub async fn accept_invite(
     befriend(&mut tx, account_id, &from).await?;
     let friend = load_friend(&mut tx, account_id, &from).await?;
     tx.commit().await?;
+    state.code_limit.give_back(&address);
     state.bus.event(vec![account_id.to_owned(), from], vec![], &Event::Friends);
     Ok(Json(friend))
 }

@@ -35,11 +35,33 @@ impl Limiter {
         entry.1 += 1;
         Ok(())
     }
+
+    /// Give back one use, for an attempt that turned out to be right. It was counted
+    /// first, so many guesses at the same moment can't slip through.
+    pub fn give_back(&self, key: &str) {
+        let mut hits = self.hits.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some((_, uses)) = hits.get_mut(key) {
+            *uses = uses.saturating_sub(1);
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_right_attempt_gives_back_only_its_own_use() {
+        let limiter = Limiter::new(2, Duration::from_secs(60));
+        limiter.give_back("a");
+        assert!(limiter.check("a").is_ok());
+        for _ in 0..5 {
+            assert!(limiter.check("a").is_ok());
+            limiter.give_back("a");
+        }
+        assert!(limiter.check("a").is_ok());
+        assert!(limiter.check("a").is_err());
+    }
 
     #[test]
     fn blocks_after_max_and_reopens() {

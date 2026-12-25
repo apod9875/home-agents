@@ -104,6 +104,14 @@ test("tasks, notes and files are shared with the group", async ({ page }) => {
   await page.getByRole("button", { name: "Save note" }).click();
   await expect(page.getByRole("button", { name: /Address/ })).toBeVisible();
   expect((await call("GET", `/chats/${chat}/notes`, agent.token))[0].body).toBe("King Road 5");
+
+  await page.getByRole("tab", { name: "Files" }).click();
+  await page.locator('.details input[type="file"]').setInputFiles({ name: "map.txt", mimeType: "text/plain", buffer: Buffer.from("north") });
+  await page.getByRole("button", { name: "Delete map.txt" }).click();
+  expect(await call("GET", `/chats/${chat}/files`, agent.token)).toHaveLength(1);
+  await page.getByRole("dialog").getByRole("button", { name: "Delete file" }).click();
+  await expect(page.getByRole("button", { name: "Delete map.txt" })).toHaveCount(0);
+  expect(await call("GET", `/chats/${chat}/files`, agent.token)).toEqual([]);
 });
 
 test("a friend joins with a code, on a second device", async ({ page, browser }) => {
@@ -138,6 +146,10 @@ test("keys, a second device and the recovery key", async ({ page, browser }) => 
   const key = await page.locator(".secret code").innerText();
   expect(await call("GET", "/chats", key)).toEqual([]);
   await page.getByRole("button", { name: "Revoke" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  expect(await call("GET", "/chats", key)).toEqual([]);
+  await page.getByRole("button", { name: "Revoke" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Revoke key" }).click();
   await expect(page.getByRole("button", { name: "Revoke" })).toHaveCount(0);
   await expect(call("GET", "/chats", key)).rejects.toThrow("401");
 
@@ -149,6 +161,84 @@ test("keys, a second device and the recovery key", async ({ page, browser }) => 
   await other.getByRole("textbox", { name: "Device code or recovery key" }).fill(recovery);
   await other.getByRole("button", { name: "Open that account" }).click();
   await expect(other.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Sara");
+});
+
+test("messages that don't load say so, and can be asked for again", async ({ page }) => {
+  await page.goto("/");
+  const token = await owner(page);
+  const agent = await connect(token, "Scout", "codex");
+  const chat = await group(token, "Harbour", [agent]);
+  await agent.say(chat, "The boat is here");
+  let broken = true;
+  await page.route("**/messages?*", (route) => (broken ? route.fulfill({ status: 500, json: { error: { code: "internal", message: "Something went wrong on the server." } } }) : route.continue()));
+  await page.getByRole("button", { name: /Harbour/ }).click();
+  await expect(page.getByRole("heading", { name: "The messages didn't load" })).toBeVisible();
+  await expect(page.getByText("No messages yet")).toHaveCount(0);
+  broken = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("log").getByText("The boat is here")).toBeVisible();
+});
+
+test("a long draft never covers the newest message", async ({ page }) => {
+  await page.goto("/");
+  const token = await owner(page);
+  const agent = await connect(token, "Scout", "codex");
+  const chat = await group(token, "Long talk", [agent]);
+  for (let line = 1; line <= 14; line++) await agent.say(chat, `Point ${line}`);
+  await page.getByRole("button", { name: /Long talk/ }).click();
+  const newest = page.getByRole("log").getByText("Point 14", { exact: true });
+  await expect(newest).toBeVisible();
+  await page.getByRole("combobox", { name: "Message" }).fill("one\n".repeat(12));
+  const composer = page.locator(".composer");
+  await expect.poll(async () => {
+    const [message, box] = [await newest.boundingBox(), await composer.boundingBox()];
+    return message!.y + message!.height < box!.y;
+  }).toBe(true);
+});
+
+test("names in either direction stay beside their tiles", async ({ page }) => {
+  await page.goto("/");
+  const token = await owner(page);
+  await connect(token, "ليلى", "codex", "تكتب الملاحظات");
+  await page.getByRole("button", { name: "Agents", exact: true }).click();
+  const card = page.getByRole("main").getByRole("button", { name: /ليلى/ });
+  // How far the letters themselves are from the tile, not the box around them.
+  const gap = () => card.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element.querySelector("strong")!);
+    const [tile, words] = [element.querySelector(".face")!.getBoundingClientRect(), range.getBoundingClientRect()];
+    return Math.round(Math.max(words.left - tile.right, tile.left - words.right));
+  });
+  await expect(card).toBeVisible();
+  expect(await gap()).toBeLessThan(20);
+  await page.evaluate(() => { document.documentElement.dir = "rtl"; });
+  expect(await gap()).toBeLessThan(20);
+});
+
+test("in a small window, details take the keyboard and give it back", async ({ page }) => {
+  await page.setViewportSize({ width: 760, height: 600 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Connect an agent" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Agents", exact: true })).toBeVisible();
+
+  const token = await owner(page);
+  const agents = [await connect(token, "Ada", "codex"), await connect(token, "Alan", "gemini"), await connect(token, "Grace", "codex")];
+  await group(token, "Small", agents);
+  await page.getByRole("button", { name: /Small/ }).click();
+  const box = page.getByRole("combobox", { name: "Message" });
+  await box.fill("@Ada @Alan @Grace start");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "1 more" }).click();
+  await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(3);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Show details" }).click();
+  await expect(page.getByRole("button", { name: "Hide details" }).last()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("complementary", { name: "Chat details" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show details" })).toBeFocused();
 });
 
 test("a mirrored rail keeps its tickets in place when the details open", async ({ page }) => {

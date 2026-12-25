@@ -24,11 +24,14 @@ it("the rail shows whole tickets in order, and finished work gives way first", a
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(2 * 184 + 8);
   const onShow = vi.fn();
   render(<Rail tickets={[ticket("Done", "done"), ticket("Busy", "working"), ticket("Next", "waiting")]} hint="" onShow={onShow} />);
-  const names = screen.getAllByRole("button").map((button) => button.querySelector(".ticket-name")?.textContent);
+  const names = screen.getAllByRole("listitem").map((item) => item.querySelector(".ticket-name")?.textContent);
   expect(names).toEqual(["Next", "Busy"]);
-  expect(screen.getByText("1 more")).toBeTruthy();
   await userEvent.click(screen.getByRole("button", { name: /Busy/ }));
   expect(onShow).toHaveBeenCalledWith("asked-Busy");
+  await userEvent.click(screen.getByRole("button", { name: "1 more" }));
+  await userEvent.click(screen.getByRole("button", { name: /Done/ }));
+  expect(onShow).toHaveBeenLastCalledWith("answer-Done");
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 it("agents from before never look newly connected, even when the list is slow", async () => {

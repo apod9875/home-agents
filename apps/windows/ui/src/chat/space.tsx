@@ -3,8 +3,8 @@ import { useRef, useState } from "react";
 import { bridge, Failure } from "../bridge";
 import { useChange, useFiles, useNotes, useTasks } from "../data";
 import { useMe } from "../session";
-import type { Chat, Note, Task, TaskStatus } from "../types";
-import { Button, Empty, Face, Field, IconButton, Loading, Problem, Sheet } from "../ui";
+import type { Chat, Note, SharedFile, Task, TaskStatus } from "../types";
+import { Button, Confirm, Empty, Face, Field, IconButton, Loading, Problem, Sheet } from "../ui";
 import { when } from "../words";
 import { Files } from "./files";
 import { Markdown } from "./markdown";
@@ -66,14 +66,22 @@ function TaskSheet({ task, onClose }: { task: Task; onClose: () => void }) {
   const [details, setDetails] = useState(task.details);
   const save = useChange<void>(() => ({ method: "PATCH", path, body: { version: task.version, title, details } }), refresh);
   const remove = useChange<void>(() => ({ method: "DELETE", path }), refresh);
+  const [asking, setAsking] = useState(false);
+  if (asking) {
+    return (
+      <Confirm title="Delete this task?" action="Delete task" busy={remove.isPending} error={remove.error} onClose={() => setAsking(false)} onConfirm={() => remove.mutate(undefined, { onSuccess: onClose })}>
+        It's deleted for everyone in this chat and can't be brought back.
+      </Confirm>
+    );
+  }
   return (
     <Sheet title="Task" onClose={onClose}>
       <form onSubmit={(event) => { event.preventDefault(); save.mutate(undefined, { onSuccess: onClose }); }}>
         <Field name="Title">{(id) => <input id={id} value={title} required maxLength={200} onChange={({ target }) => setTitle(target.value)} />}</Field>
         <Field name="Details">{(id) => <textarea id={id} rows={5} value={details} onChange={({ target }) => setDetails(target.value)} />}</Field>
-        <Problem error={save.error ?? remove.error} />
+        <Problem error={save.error} />
         <footer>
-          <Button look="danger" icon={Trash2} busy={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: onClose })}>Delete task</Button>
+          <Button look="danger" icon={Trash2} onClick={() => setAsking(true)}>Delete task</Button>
           <Button type="submit" look="main" busy={save.isPending}>Save</Button>
         </footer>
       </form>
@@ -117,13 +125,20 @@ function NoteSheet({ chat, note, onClose }: { chat: string; note: Note | null; o
     body: { version: note?.version, title, body, url: url.trim() || (note?.url ? "" : null) },
   }), refresh);
   const remove = useChange<void>(() => ({ method: "DELETE", path: ["chats", chat, "notes", note?.id ?? ""] }), refresh);
+  const [asking, setAsking] = useState(false);
+  if (asking) {
+    return (
+      <Confirm title="Delete this note?" action="Delete note" busy={remove.isPending} error={remove.error} onClose={() => setAsking(false)} onConfirm={() => remove.mutate(undefined, { onSuccess: onClose })}>
+        It's deleted for everyone in this chat and can't be brought back.
+      </Confirm>
+    );
+  }
   if (!editing && note) {
     return (
       <Sheet title={note.title} onClose={onClose} wide>
         <Markdown text={note.url ? `${note.body}\n\n<${note.url}>` : note.body} />
-        <Problem error={remove.error} />
         <footer>
-          <Button look="danger" icon={Trash2} busy={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: onClose })}>Delete note</Button>
+          <Button look="danger" icon={Trash2} onClick={() => setAsking(true)}>Delete note</Button>
           <Button look="main" onClick={() => setEditing(true)}>Edit</Button>
         </footer>
       </Sheet>
@@ -154,6 +169,7 @@ export function SharedFiles({ chat }: { chat: Chat }) {
   const refresh = [["chats", chat.id, "files"]];
   const add = useChange<string>((uploadId) => ({ method: "POST", path: ["chats", chat.id, "files"], body: { uploadId } }), refresh);
   const remove = useChange<string>((id) => ({ method: "DELETE", path: ["chats", chat.id, "files", id] }), refresh);
+  const [removing, setRemoving] = useState<SharedFile | null>(null);
   const upload = async (chosen: File[]) => {
     setBusy(true);
     setFailure(null);
@@ -172,7 +188,7 @@ export function SharedFiles({ chat }: { chat: Chat }) {
         void upload([...(event.target.files ?? [])]);
         event.target.value = "";
       }} />
-      <Problem error={failure ?? remove.error} />
+      <Problem error={failure} />
       {files.data.length === 0 && <Empty title="No files yet"><p>Files sent in messages show up here as well.</p></Empty>}
       <ul className="shared-files">
         {files.data.map((file) => (
@@ -180,11 +196,16 @@ export function SharedFiles({ chat }: { chat: Chat }) {
             <Files files={[file]} />
             <small>{file.sender.name}, {when(file.createdAt)}</small>
             {(file.sender.id === me || chat.ownerId === me) && (
-              <IconButton name={`Delete ${file.name}`} icon={Trash2} disabled={remove.isPending} onClick={() => remove.mutate(file.id)} />
+              <IconButton name={`Delete ${file.name}`} icon={Trash2} onClick={() => setRemoving(file)} />
             )}
           </li>
         ))}
       </ul>
+      {removing && (
+        <Confirm title={`Delete “${removing.name}”?`} action="Delete file" busy={remove.isPending} error={remove.error} onClose={() => setRemoving(null)} onConfirm={() => remove.mutate(removing.id, { onSuccess: () => setRemoving(null) })}>
+          It's deleted for everyone in this chat, also from the message it was sent with. It can't be brought back.
+        </Confirm>
+      )}
     </>
   );
 }

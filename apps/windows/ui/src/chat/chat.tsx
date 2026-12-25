@@ -3,13 +3,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useChange, useChats, useMessages, useWork } from "../data";
 import { useMe } from "../session";
 import type { MarkRead, Message } from "../types";
-import { Empty, Face, IconButton, Loading, Problem } from "../ui";
+import { Button, Empty, Face, IconButton, Loading, Problem } from "../ui";
 import { chatName, STYLES, whoAnswers } from "../words";
 import { Composer } from "./composer";
 import { Details } from "./details";
 import { Rail } from "./rail";
 import { Thread, type ThreadHandle } from "./thread";
 import { Failure } from "../bridge";
+
+/** What sits under the thread grows with the text, so the thread always leaves that much room. */
+function measureFoot(foot: HTMLElement | null) {
+  if (!foot) return;
+  const observer = new ResizeObserver(() => foot.parentElement?.style.setProperty("--foot", `${foot.offsetHeight}px`));
+  observer.observe(foot);
+  return () => observer.disconnect();
+}
 
 export function ChatView({ id }: { id: string }) {
   const me = useMe();
@@ -20,6 +28,7 @@ export function ChatView({ id }: { id: string }) {
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [details, setDetails] = useState(false);
   const thread = useRef<ThreadHandle>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   // Reading is only counted while the person can see the chat.
   const { mutate: markRead } = useChange<number, MarkRead>(
@@ -41,6 +50,13 @@ export function ChatView({ id }: { id: string }) {
   if (!chat) {
     return <main className="page centered">{chats.data ? <Empty title="This chat is gone"><p>You may have left it.</p></Empty> : <Loading />}</main>;
   }
+  const failure = messages.error && Failure.from(messages.error);
+  const again = () => void (messages.isFetchNextPageError ? messages.fetchNextPage() : messages.refetch());
+  const hideDetails = () => {
+    setDetails(false);
+    // In a small window the button is hidden until the details are gone.
+    requestAnimationFrame(() => toggle.current?.focus());
+  };
   const watching = !chat.members.some((member) => member.id === me);
   return (
     <main className="chat" data-details={details || undefined}>
@@ -54,28 +70,35 @@ export function ChatView({ id }: { id: string }) {
               <h1 dir="auto">{chatName(chat, me)}</h1>
               <p>{chat.kind === "group" ? `${STYLES[chat.style.type].name}, ${chat.members.length} members` : watching ? "Your agents talking to each other" : "Direct chat"}</p>
             </div>
-            <IconButton name={details ? "Hide details" : "Show details"} icon={PanelRight} aria-expanded={details} onClick={() => setDetails(!details)} />
+            <IconButton ref={toggle} name={details ? "Hide details" : "Show details"} icon={PanelRight} aria-expanded={details} onClick={() => setDetails(!details)} />
           </header>
           {chat.members.some((member) => member.type === "agent") && <Rail tickets={work.data ?? []} hint={whoAnswers(chat)} onShow={show} />}
         </div>
-        {messages.isPending ? <Loading rows={6} /> : (
+        {messages.data ? (
           <Thread
             ref={thread}
-            messages={messages.data ?? []}
+            messages={messages.data}
             hasMore={messages.hasNextPage}
             loadingMore={messages.isFetchingNextPage}
             onMore={() => void messages.fetchNextPage()}
             onReply={watching ? undefined : setReplyTo}
           />
-        )}
-        <Problem error={messages.error && Failure.from(messages.error)} />
-        {watching ? (
-          <p className="composer-note glass">You're watching this chat. To join in, start a group with these agents.</p>
-        ) : (
-          <Composer chat={chat} replyTo={replyTo} onReplyDone={() => setReplyTo(null)} />
-        )}
+        ) : failure ? (
+          <Empty title="The messages didn't load">
+            <Problem error={failure} />
+            <Button busy={messages.isFetching} onClick={again}>Try again</Button>
+          </Empty>
+        ) : <Loading rows={6} />}
+        <div className="foot" ref={measureFoot}>
+          {messages.data && <Problem error={failure}><button type="button" className="link" onClick={again}>Try again</button></Problem>}
+          {watching ? (
+            <p className="composer-note glass">You're watching this chat. To join in, start a group with these agents.</p>
+          ) : (
+            <Composer chat={chat} replyTo={replyTo} onReplyDone={() => setReplyTo(null)} />
+          )}
+        </div>
       </div>
-      {details && <Details chat={chat} onClose={() => setDetails(false)} />}
+      {details && <Details chat={chat} onClose={hideDetails} />}
     </main>
   );
 }

@@ -86,13 +86,17 @@ async fn acc_6_lim_1_accounts_and_code_guesses_are_limited() {
         config.code_attempts = 3;
     })
     .await;
-    server.launch().await;
+    let owner = server.launch().await;
     server.launch().await;
     let response = server.http.post(format!("{}/accounts", server.base)).json(&json!({})).send().await.unwrap();
     assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
     let wait: u64 = response.headers()["retry-after"].to_str().unwrap().parse().unwrap();
     assert!((1..=3600).contains(&wait));
 
+    // Right codes don't use up the guesses.
+    for number in 0..5 {
+        server.agent(&owner, &format!("Agent {number}")).await;
+    }
     for _ in 0..3 {
         let (status, _) = server.post("/pair", "", json!({"code": "0000-0000", "name": "x"})).await;
         assert_eq!(status, StatusCode::NOT_FOUND);

@@ -33,6 +33,9 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
         config.files = files.into();
     }
     config.allow_private_webhooks = env::var("HA_ALLOW_PRIVATE_WEBHOOKS").is_ok_and(|value| value == "1");
+    if let Ok(limit) = env::var("HA_ACCOUNTS_PER_HOUR") {
+        config.accounts_per_hour = limit.parse().map_err(|_| "HA_ACCOUNTS_PER_HOUR must be a whole number")?;
+    }
     let app = ha_server::build(config).await?;
 
     tracing::info!(%bound, %public_url, "listening");

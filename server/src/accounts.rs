@@ -165,7 +165,8 @@ pub async fn link_device(
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     Body(input): Body<LinkDevice>,
 ) -> ApiResult<(StatusCode, Json<Session>)> {
-    state.code_limit.check(&peer.ip().to_string())?;
+    let address = peer.ip().to_string();
+    state.code_limit.check(&address)?;
     let now = now_ms();
     let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
     // One statement claims the code, so two devices can't both use it.
@@ -181,6 +182,7 @@ pub async fn link_device(
     .ok_or_else(|| ApiError::new(StatusCode::NOT_FOUND, "code_invalid", "That code isn't valid or has expired."))?;
     let session = add_device(&mut tx, &account_id, input.device_name.as_deref()).await?;
     tx.commit().await?;
+    state.code_limit.give_back(&address);
     Ok((StatusCode::CREATED, Json(session)))
 }
 

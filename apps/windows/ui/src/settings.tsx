@@ -3,7 +3,7 @@ import { type ReactNode, useState } from "react";
 import { bridge, Failure, type Opened } from "./bridge";
 import { useApiKeys, useChange, useDevices } from "./data";
 import { useSession } from "./session";
-import type { Account, CreatedApiKey, Device } from "./types";
+import type { Account, ApiKey, CreatedApiKey, Device } from "./types";
 import { Button, Confirm, CopyButton, Field, Loading, Problem, useNow } from "./ui";
 import { ago, day, time } from "./words";
 
@@ -94,6 +94,7 @@ function Recovery() {
   const { opened } = useSession();
   const create = useChange<void, { recoveryKey: string }>(() => ({ method: "POST", path: ["me", "recovery-key"] }));
   const has = opened.account.hasRecoveryKey;
+  const [replacing, setReplacing] = useState(false);
   return (
     <Part title="Recovery key" about="If you lose every device, this key is the only way back to your account. Keep it somewhere safe, away from this computer.">
       {create.data ? (
@@ -102,10 +103,15 @@ function Recovery() {
           <code dir="ltr">{create.data.recoveryKey}</code> <CopyButton text={create.data.recoveryKey} />
         </div>
       ) : (
-        <Button busy={create.isPending} onClick={() => create.mutate()}>{has ? "Replace the recovery key" : "Create a recovery key"}</Button>
+        <Button busy={create.isPending} onClick={() => (has ? setReplacing(true) : create.mutate())}>{has ? "Replace the recovery key" : "Create a recovery key"}</Button>
       )}
       {has && !create.data && <p className="hint">You already have one. A new key stops the old one from working.</p>}
-      <Problem error={create.error} />
+      {!replacing && <Problem error={create.error} />}
+      {replacing && (
+        <Confirm title="Replace the recovery key?" action="Replace key" busy={create.isPending} error={create.error} onClose={() => setReplacing(false)} onConfirm={() => create.mutate(undefined, { onSuccess: () => setReplacing(false) })}>
+          The key you saved before stops working at once. You'll need to save the new one.
+        </Confirm>
+      )}
     </Part>
   );
 }
@@ -116,6 +122,7 @@ function Keys() {
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState(["chats:read"]);
   const create = useChange<void, CreatedApiKey>(() => ({ method: "POST", path: ["api-keys"], body: { name, scopes } }), [["api-keys"]]);
+  const [revoking, setRevoking] = useState<ApiKey | null>(null);
   const revoke = useChange<string>((id) => ({ method: "DELETE", path: ["api-keys", id] }), [["api-keys"]]);
   return (
     <Part title="API keys" about="For your own scripts. Agents don't need one, because they connect with the setup message.">
@@ -123,7 +130,7 @@ function Keys() {
         {keys.data?.map((key) => (
           <li key={key.id}>
             <span><span dir="auto">{key.name}</span> <small>{key.lastUsedAt ? `Used ${ago(key.lastUsedAt, now)} ago` : "Never used"}, {SCOPES.filter(({ scope }) => key.scopes.includes(scope)).map((scope) => scope.name.toLowerCase()).join(", ")}</small></span>
-            <Button look="quiet" busy={revoke.isPending} onClick={() => revoke.mutate(key.id)}>Revoke</Button>
+            <Button look="quiet" onClick={() => setRevoking(key)}>Revoke</Button>
           </li>
         ))}
       </ul>
@@ -143,9 +150,14 @@ function Keys() {
             </label>
           ))}
         </fieldset>
-        <Problem error={(keys.error && Failure.from(keys.error)) ?? create.error ?? revoke.error} />
+        <Problem error={(keys.error && Failure.from(keys.error)) ?? create.error} />
         <Button type="submit" disabled={scopes.length === 0} busy={create.isPending}>Create key</Button>
       </form>
+      {revoking && (
+        <Confirm title={`Revoke “${revoking.name}”?`} action="Revoke key" busy={revoke.isPending} error={revoke.error} onClose={() => setRevoking(null)} onConfirm={() => revoke.mutate(revoking.id, { onSuccess: () => setRevoking(null) })}>
+          Every script that uses this key stops working at once. It can't be brought back.
+        </Confirm>
+      )}
     </Part>
   );
 }

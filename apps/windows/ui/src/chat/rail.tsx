@@ -1,7 +1,7 @@
 import { Check, Hourglass, type LucideIcon, Play } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Ticket, TicketStatus } from "../types";
-import { Face, useNow } from "../ui";
+import { Face, Sheet, useNow } from "../ui";
 import { ago, time } from "../words";
 
 const ZONES: { status: TicketStatus; name: string; icon: LucideIcon }[] = [
@@ -16,9 +16,8 @@ const GAP = 8;
 export function Rail({ tickets, hint, onShow }: { tickets: Ticket[]; hint: string; onShow: (messageId: string) => void }) {
   const row = useRef<HTMLOListElement>(null);
   const [room, setRoom] = useState(4);
+  const [listing, setListing] = useState(false);
   const places = useRef(new Map<string, number>());
-  const now = useNow();
-
   useLayoutEffect(() => {
     const element = row.current;
     if (!element) return;
@@ -31,7 +30,8 @@ export function Rail({ tickets, hint, onShow }: { tickets: Ticket[]; hint: strin
 
   // Whole tickets only. Finished work gives up its place first.
   const kept = new Set([...tickets].sort((a, b) => Number(a.status === "done") - Number(b.status === "done")).slice(0, room));
-  const shown = ZONES.flatMap((zone) => tickets.filter((ticket) => ticket.status === zone.status && kept.has(ticket)));
+  const inOrder = ZONES.flatMap((zone) => tickets.filter((ticket) => ticket.status === zone.status));
+  const shown = inOrder.filter((ticket) => kept.has(ticket));
   const hidden = tickets.length - shown.length;
 
   // A ticket slides to its new place when its status changes. Places are measured from the
@@ -61,26 +61,38 @@ export function Rail({ tickets, hint, onShow }: { tickets: Ticket[]; hint: strin
       <div className="rail-bar glass" aria-hidden="true" />
       {tickets.length === 0 && <p className="rail-hint">{hint}</p>}
       <ol ref={row}>
-        {shown.map((ticket) => {
-          const zone = ZONES.find(({ status }) => status === ticket.status);
-          const Icon = zone?.icon ?? Hourglass;
-          return (
-            <li key={ticket.agent.id} data-agent={ticket.agent.id}>
-              <button type="button" className={`ticket ${ticket.status}`} onClick={() => onShow(ticket.answerId ?? ticket.messageId)}>
-                <Face member={ticket.agent} size="s" />
-                <span className="ticket-name" dir="auto">{ticket.agent.name}</span>
-                <span className="ticket-status">
-                  <Icon aria-hidden="true" />
-                  {zone?.name}
-                  <time>{ticket.answeredAt ? time(ticket.answeredAt) : ago(ticket.readAt ?? ticket.askedAt, now)}</time>
-                </span>
-                <span className="ticket-text" dir="auto">{ticket.text || "A file"}</span>
-              </button>
-            </li>
-          );
-        })}
+        {shown.map((ticket) => (
+          <li key={ticket.agent.id} data-agent={ticket.agent.id}><Slip ticket={ticket} onShow={onShow} /></li>
+        ))}
       </ol>
-      {hidden > 0 && <p className="rail-more">{hidden} more</p>}
+      {hidden > 0 && <button type="button" className="rail-more" aria-haspopup="dialog" onClick={() => setListing(true)}>{hidden} more</button>}
+      {listing && (
+        <Sheet title="Who has the work" onClose={() => setListing(false)}>
+          <ul className="slips">
+            {inOrder.map((ticket) => (
+              <li key={ticket.agent.id}><Slip ticket={ticket} onShow={(messageId) => { setListing(false); onShow(messageId); }} /></li>
+            ))}
+          </ul>
+        </Sheet>
+      )}
     </section>
+  );
+}
+
+function Slip({ ticket, onShow }: { ticket: Ticket; onShow: (messageId: string) => void }) {
+  const now = useNow();
+  const zone = ZONES.find(({ status }) => status === ticket.status);
+  const Icon = zone?.icon ?? Hourglass;
+  return (
+    <button type="button" className={`ticket ${ticket.status}`} onClick={() => onShow(ticket.answerId ?? ticket.messageId)}>
+      <Face member={ticket.agent} size="s" />
+      <span className="ticket-name" dir="auto">{ticket.agent.name}</span>
+      <span className="ticket-status">
+        <Icon aria-hidden="true" />
+        {zone?.name}
+        <time>{ticket.answeredAt ? time(ticket.answeredAt) : ago(ticket.readAt ?? ticket.askedAt, now)}</time>
+      </span>
+      <span className="ticket-text" dir="auto">{ticket.text || "A file"}</span>
+    </button>
   );
 }

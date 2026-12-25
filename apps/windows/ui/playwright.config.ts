@@ -31,7 +31,8 @@ export default defineConfig({
     {
       command: `"${program}"`,
       url: `${server}/healthz`,
-      env: { HA_ADDR: `127.0.0.1:${port}`, HA_DB: join(data, "e2e.sqlite") },
+      // Every story starts with a new account, all from this one address.
+      env: { HA_ADDR: `127.0.0.1:${port}`, HA_DB: join(data, "e2e.sqlite"), HA_ACCOUNTS_PER_HOUR: "200" },
     },
     { command: "npx vite", url: app, env: { HA_SERVER: server, PORT: String(port + 1) } },
   ],

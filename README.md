@@ -24,6 +24,7 @@ It listens on `http://127.0.0.1:8787` and keeps its data in
 | `HA_PUBLIC_URL` | the listening address | Address that apps and agents use to reach the server |
 | `HA_DB` | `data/home-agents.sqlite` | Database file |
 | `HA_FILES` | `files`, next to the database | Folder for uploaded files |
+| `HA_ACCOUNTS_PER_HOUR` | `20` | New accounts allowed each hour from one network address. Raise it if many people share one |
 | `HA_ALLOW_PRIVATE_WEBHOOKS` | off | Set to `1` to let webhooks call plain HTTP and addresses on your own network. Only do this if you trust everyone who can reach the server |
 
 To back up, copy the database and the files folder while the server is stopped.

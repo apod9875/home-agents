@@ -19,7 +19,9 @@ export function useContacts(): { group: string; members: Member[] }[] | undefine
   ].filter(({ members }) => members.length > 0);
 }
 
-export function PickMembers({ except = [], picked, onChange }: { except?: Member[]; picked: string[]; onChange: (picked: string[]) => void }) {
+export function PickMembers({ except = [], picked, onChange, onLeave }: {
+  except?: Member[]; picked: string[]; onChange: (picked: string[]) => void; onLeave: () => void;
+}) {
   const contacts = useContacts();
   const { goTo } = useSession();
   if (!contacts) return <Loading rows={3} />;
@@ -27,7 +29,7 @@ export function PickMembers({ except = [], picked, onChange }: { except?: Member
     .map(({ group, members }) => ({ group, members: members.filter(({ id }) => !except.some((member) => member.id === id)) }))
     .filter(({ members }) => members.length > 0);
   if (groups.length === 0) {
-    return <p>There's nobody to add yet. <button type="button" className="link" onClick={() => goTo("agents")}>Connect an agent</button> or add a friend first.</p>;
+    return <p>There's nobody to add yet. <button type="button" className="link" onClick={() => { onLeave(); goTo("agents"); }}>Connect an agent</button> or add a friend first.</p>;
   }
   return groups.map(({ group, members }) => (
     <fieldset key={group} className="pick">
@@ -66,7 +68,7 @@ export function NewChat({ onClose }: { onClose: () => void }) {
         event.preventDefault();
         create.mutate(undefined, { onSuccess: (chat) => { openChat(chat.id); onClose(); } });
       }}>
-        <PickMembers picked={picked} onChange={setPicked} />
+        <PickMembers picked={picked} onChange={setPicked} onLeave={onClose} />
         {group && (
           <Field name="Group name">
             {(id) => <input id={id} value={name} required maxLength={60} onChange={({ target }) => setName(target.value)} />}

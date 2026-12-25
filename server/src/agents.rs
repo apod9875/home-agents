@@ -104,7 +104,8 @@ pub async fn pair(
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     Body(input): Body<Pair>,
 ) -> ApiResult<(StatusCode, Json<Paired>)> {
-    state.code_limit.check(&peer.ip().to_string())?;
+    let address = peer.ip().to_string();
+    state.code_limit.check(&address)?;
     let name = clean_name(&input.name)?;
     let kind = clean_name(input.kind.as_deref().unwrap_or("other"))?;
     let intro = clean_text(input.intro.as_deref().unwrap_or(""), INTRO_MAX, "Introduction")?;
@@ -178,6 +179,7 @@ pub async fn pair(
     };
     let agent = load(&mut tx, &id).await?;
     tx.commit().await?;
+    state.code_limit.give_back(&address);
     state.bus.event(vec![account_id], vec![], &Event::Agents);
     Ok((StatusCode::CREATED, Json(Paired { agent, token })))
 }

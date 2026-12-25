@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useAgents, useChange } from "../data";
 import { PickMembers, toRefs, useContacts } from "../new-chat";
 import { useMe, useSession } from "../session";
@@ -13,11 +13,17 @@ const TABS = ["About", "Tasks", "Notes", "Files"] as const;
 export function Details({ chat, onClose }: { chat: Chat; onClose: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("About");
   const id = useId();
+  const close = useRef<HTMLButtonElement>(null);
+  // In a small window the details cover the button that opened them.
+  useEffect(() => { if (close.current?.offsetParent) close.current.focus(); }, []);
   return (
-    <aside className="details glass" aria-label="Chat details">
+    <aside className="details glass" aria-label="Chat details" onKeyDown={(event) => {
+      if (event.key === "Escape" && !(event.target as Element).closest("dialog")) onClose();
+    }}>
       <header>
         <div role="tablist" aria-label="Chat details" className="tabs" onKeyDown={(event) => {
-          const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+          const mirrored = getComputedStyle(event.currentTarget).direction === "rtl";
+          const step = { ArrowRight: mirrored ? -1 : 1, ArrowLeft: mirrored ? 1 : -1 }[event.key];
           if (!step) return;
           const next = TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length] ?? tab;
           setTab(next);
@@ -27,7 +33,7 @@ export function Details({ chat, onClose }: { chat: Chat; onClose: () => void }) 
             <button key={name} id={`${id}-${name}`} type="button" role="tab" aria-selected={tab === name} aria-controls={`${id}-panel`} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)}>{name}</button>
           ))}
         </div>
-        <IconButton name="Hide details" icon={X} onClick={onClose} />
+        <IconButton ref={close} name="Hide details" icon={X} onClick={onClose} />
       </header>
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="details-body">
         {tab === "About" && <About chat={chat} />}
@@ -181,7 +187,7 @@ function AddMembers({ chat, onClose }: { chat: Chat; onClose: () => void }) {
   const add = useChange<void>(() => ({ method: "POST", path: ["chats", chat.id, "members"], body: { members: toRefs(contacts, picked) } }), [["chats"]]);
   return (
     <Sheet title="Add members" onClose={onClose}>
-      <PickMembers except={chat.members} picked={picked} onChange={setPicked} />
+      <PickMembers except={chat.members} picked={picked} onChange={setPicked} onLeave={onClose} />
       <Problem error={add.error} />
       <footer>
         <Button onClick={onClose}>Cancel</Button>
