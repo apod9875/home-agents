@@ -1,4 +1,4 @@
-import { ArrowDown, CornerUpLeft, Undo2 } from "lucide-react";
+import { ArrowDown, CornerUpLeft, Trash2 } from "lucide-react";
 import { Fragment, memo, type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { useChange } from "../data";
 import { useMe } from "../session";
@@ -120,19 +120,19 @@ const Row = memo(function Row({ message, together, original, onReply }: { messag
         )}
         {message.replyTo && <p className="quoted" dir="auto">{original ? `${original.sender.name}: ${original.text.slice(0, 120) || "A file"}` : "An earlier message"}</p>}
         {message.recalled ? <p className="recalled">Message recalled</p> : (
-          <div className="message-body">
-            {message.text && <Markdown text={message.text} />}
-            {message.attachments.length > 0 && <Files files={message.attachments} />}
+          <div className="message-line">
+            <div className="message-body">
+              {message.text && <Markdown text={message.text} />}
+              {message.attachments.length > 0 && <Files files={message.attachments} />}
+            </div>
+            <div className="message-actions">
+              {onReply && <IconButton name="Reply" icon={CornerUpLeft} onClick={() => onReply(message)} />}
+              {canRecall && <IconButton name="Recall for everyone" icon={Trash2} disabled={recall.isPending} onClick={() => recall.mutate()} />}
+            </div>
           </div>
         )}
         <Problem error={recall.error} />
       </div>
-      {!message.recalled && (
-        <div className="message-actions">
-          {onReply && <IconButton name="Reply" icon={CornerUpLeft} onClick={() => onReply(message)} />}
-          {canRecall && <IconButton name="Recall for everyone" icon={Undo2} disabled={recall.isPending} onClick={() => recall.mutate()} />}
-        </div>
-      )}
     </article>
   );
 });

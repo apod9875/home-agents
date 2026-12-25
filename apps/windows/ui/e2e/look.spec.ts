@@ -115,6 +115,10 @@ for (const { name, scheme, width, height } of VIEWS) {
     await page.getByRole("button", { name: "Hide details" }).click();
     await page.getByRole("article").last().hover();
     await shot("hover");
+    await page.getByRole("article").filter({ hasText: "then we ship" }).hover();
+    await shot("hover-mine");
+    await page.getByRole("article").filter({ hasText: "startup-times.png" }).hover();
+    await shot("hover-wide");
     await page.getByRole("button", { name: "New chat" }).click();
     await shot("new-chat");
     await page.keyboard.press("Escape");

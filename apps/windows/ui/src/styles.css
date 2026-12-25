@@ -222,25 +222,27 @@ form:not(.inline) > .button { align-self: flex-start; }
 .messages { display: flex; flex-direction: column; max-width: 820px; margin: 0 auto; }
 .messages > .button { align-self: center; }
 .day { align-self: center; margin: 18px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
-.message { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; padding: 14px 0 0; outline: none; }
+.message { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; padding: 14px 0 0; outline: none; }
 .message.together { padding-top: 4px; }
 .message-main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .message-main > header { display: flex; align-items: baseline; gap: 8px; }
 .kind { font-size: 12.5px; color: var(--ink-soft); }
-.message-body { max-width: min(72ch, 100%); padding: 8px 13px; border-radius: 14px; background: var(--bubble); }
+.message-line { display: flex; gap: 4px; max-width: 100%; }
+.message.mine .message-line { flex-direction: row-reverse; }
+.message-body { min-width: 0; max-width: 72ch; padding: 8px 13px; border-radius: 14px; background: var(--bubble); }
 .message:not(.mine, .together) .message-body { border-start-start-radius: 4px; }
 .message.mine { grid-template-columns: minmax(0, 1fr); }
-.message.mine .message-main { align-items: flex-end; padding-inline-start: 56px; }
+.message.mine .message-main { align-items: flex-end; }
 .message.mine .message-body { background: var(--mine); color: var(--on-mine); }
 .message.mine:not(.together) .message-body { border-start-end-radius: 4px; }
 .message:focus .message-main { animation: found 1200ms ease-out; border-radius: 10px; }
 @keyframes found { 0%, 60% { box-shadow: 0 0 0 6px color-mix(in oklch, var(--accent) 34%, transparent); } }
 .recalled { color: var(--ink-soft); font-style: italic; }
 .quoted { max-width: 60ch; padding: 3px 10px; border-radius: 8px; background: var(--hover); font-size: 13px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.message-actions { position: absolute; inset-inline-end: 0; top: 4px; display: flex; border-radius: var(--round-small); background: var(--raised); box-shadow: 0 0 0 1px var(--line), 0 2px 6px var(--shade); opacity: 0; transition: opacity 120ms; }
-.message.mine .message-actions { inset-inline: 0 auto; }
+/* Beside the bubble, at its end. The space is always there, so nothing moves when they show. */
+.message-actions { position: sticky; bottom: 0; align-self: flex-end; display: flex; flex: none; min-width: 34px; opacity: 0; transition: opacity 120ms; }
+.message.mine .message-actions { flex-direction: row-reverse; min-width: 68px; }
 .message:hover .message-actions, .message:focus-within .message-actions { opacity: 1; }
-.message-actions:empty { display: none; }
 
 .markdown { -webkit-user-select: text; user-select: text; overflow-wrap: anywhere; }
 .markdown > * + * { margin-top: 9px; }

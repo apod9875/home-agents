@@ -71,6 +71,10 @@ test("mention, reply, attach and recall", async ({ page }) => {
   await agents[1]!.say(chat, "Done reading");
   const answer = page.getByRole("article").filter({ hasText: "Done reading" });
   await answer.hover();
+  // The button belongs to its message, so it is right beside it.
+  const bubble = (await answer.locator(".message-body").boundingBox())!;
+  const reply = (await answer.getByRole("button", { name: "Reply" }).boundingBox())!;
+  expect(reply.x - (bubble.x + bubble.width)).toBeLessThan(12);
   await answer.getByRole("button", { name: "Reply" }).click();
   await box.fill("Thank you");
   await page.keyboard.press("Enter");
