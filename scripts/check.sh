@@ -22,7 +22,7 @@ if cargo test --locked --workspace --no-run -j "$jobs" >"$logs/build" 2>&1; then
   names=(unit)
   cargo test --locked --workspace --lib --bins >"$logs/unit" 2>&1 &
   pids=($!)
-  for file in server/tests/*.rs crates/*/tests/*.rs; do
+  for file in server/tests/*.rs crates/*/tests/*.rs e2e/tests/*.rs; do
     name=$(basename "$file" .rs)
     folder=$(dirname "$(dirname "$file")")
     names+=("$name")

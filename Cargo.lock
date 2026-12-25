@@ -734,6 +734,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ha-e2e"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "reqwest",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-tungstenite 0.30.0",
+]
+
+[[package]]
 name = "ha-protocol"
 version = "0.1.0"
 dependencies = [
