@@ -1,0 +1,63 @@
+# ---- Rust ----
+/target
+**/target
+Cargo.lock.bak
+*.pdb
+
+# ---- Node / web UI ----
+node_modules/
+dist/
+.vite/
+*.local
+.env
+.env.*
+!.env.example
+
+# ---- Tauri ----
+apps/windows/src-tauri/target/
+apps/windows/ui/dist/
+
+# ---- Android ----
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+apps/android/.cxx/
+*.keystore
+*.jks
+
+# ---- Apple / Xcode ----
+apps/apple/.build/
+apps/apple/DerivedData/
+apps/apple/*.xcodeproj/xcuserdata/
+apps/apple/*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcworkspace/xcuserdata/
+.swiftpm/
+
+# ---- impeccable runtime dirs (config/surfaces are committed explicitly) ----
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/reference/
+.impeccable/build/
+.impeccable/live/
+.impeccable/config.local.json
+
+# ---- data / runtime ----
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+/data/
+uploads/
+server/data/
+
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ---- secrets / local tooling ----
+/secrets/
+*.pem
+*.p12

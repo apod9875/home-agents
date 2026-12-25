@@ -1,0 +1,26 @@
+[package]
+name = "ha-server"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license-file.workspace = true
+
+[dependencies]
+ha-protocol.workspace = true
+axum = "0.8.9"
+getrandom = "0.4"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11.3"
+sqlx = { version = "0.9.1", default-features = false, features = ["derive", "macros", "migrate", "runtime-tokio", "sqlite"] }
+tokio.workspace = true
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+uuid = { version = "1.30", features = ["v7"] }
+
+[dev-dependencies]
+reqwest.workspace = true
+tempfile = "3.27"
+
+[lints]
+workspace = true

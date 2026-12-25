@@ -1,0 +1,121 @@
+//! The Home Agents server. It stores and delivers messages. It never calls an AI model.
+
+mod accounts;
+mod agents;
+mod auth;
+pub mod error;
+mod keys;
+mod limit;
+mod secret;
+
+use std::{
+    path::PathBuf,
+    sync::Arc,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+use axum::{
+    Router,
+    http::StatusCode,
+    routing::{delete, get, patch, post},
+};
+use sqlx::{
+    SqlitePool,
+    sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
+};
+
+use crate::{
+    error::{ApiError, ApiResult},
+    limit::Limiter,
+};
+
+const NAME_MAX: usize = 60;
+
+#[derive(Debug, Clone)]
+pub struct Config {
+    pub database: PathBuf,
+    /// Address agents and apps reach the server at, without a trailing slash.
+    pub public_url: String,
+    /// New accounts allowed per network address per hour.
+    pub accounts_per_hour: u32,
+    /// Code and recovery key attempts allowed per network address per 10 minutes.
+    pub code_attempts: u32,
+}
+
+#[derive(Clone)]
+pub struct AppState {
+    db: SqlitePool,
+    public_url: Arc<str>,
+    account_limit: Arc<Limiter>,
+    code_limit: Arc<Limiter>,
+}
+
+/// Open the database, bring its schema up to date and build the routes.
+pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
+    let options = SqliteConnectOptions::new()
+        .filename(&config.database)
+        .create_if_missing(true)
+        .foreign_keys(true)
+        .journal_mode(SqliteJournalMode::Wal)
+        .busy_timeout(Duration::from_secs(5));
+    let db = SqlitePoolOptions::new().max_connections(8).connect_with(options).await?;
+    sqlx::migrate!("./migrations").run(&db).await?;
+
+    let state = AppState {
+        db,
+        public_url: config.public_url.trim_end_matches('/').into(),
+        account_limit: Arc::new(Limiter::new(config.accounts_per_hour, Duration::from_secs(3600))),
+        code_limit: Arc::new(Limiter::new(config.code_attempts, Duration::from_secs(600))),
+    };
+
+    let api = Router::new()
+        .route("/accounts", post(accounts::create))
+        .route("/accounts/recover", post(accounts::recover))
+        .route("/me", get(accounts::me).patch(accounts::update_me))
+        .route("/me/recovery-key", post(accounts::new_recovery_key))
+        .route("/devices", get(accounts::list_devices))
+        .route("/devices/link-codes", post(accounts::new_link_code))
+        .route("/devices/link", post(accounts::link_device))
+        .route("/devices/{id}", delete(accounts::remove_device))
+        .route("/pairing-codes", post(agents::new_pairing_code))
+        .route("/pair", post(agents::pair))
+        .route("/agents", get(agents::list))
+        .route("/agents/{id}", patch(agents::update).delete(agents::remove))
+        .route("/agents/{id}/token", delete(agents::disconnect))
+        .route("/api-keys", get(keys::list).post(keys::create))
+        .route("/api-keys/{id}", delete(keys::revoke));
+
+    Ok(Router::new()
+        .nest("/api/v1", api)
+        .route("/healthz", get(|| async { "ok" }))
+        .fallback(|| async { ApiError::not_found("Address") })
+        .method_not_allowed_fallback(|| async {
+            ApiError::new(StatusCode::METHOD_NOT_ALLOWED, "method_not_allowed", "That method isn't supported here.")
+        })
+        .with_state(state))
+}
+
+fn now_ms() -> i64 {
+    let elapsed = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+    i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX)
+}
+
+fn new_id() -> String {
+    uuid::Uuid::now_v7().to_string()
+}
+
+fn clean_name(input: &str) -> ApiResult<String> {
+    let name = input.trim();
+    if name.is_empty() || name.chars().count() > NAME_MAX || name.chars().any(char::is_control) {
+        return Err(ApiError::bad_request(format!("Names need 1 to {NAME_MAX} characters on one line.")));
+    }
+    Ok(name.to_owned())
+}
+
+fn clean_text(input: &str, max: usize, what: &str) -> ApiResult<String> {
+    let text = input.trim();
+    if text.chars().count() > max {
+        return Err(ApiError::bad_request(format!("{what} can have at most {max} characters.")));
+    }
+    Ok(text.to_owned())
+}
