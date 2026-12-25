@@ -67,3 +67,15 @@ export const group = (token: string, name: string, agents: StageAgent[], style?:
     if (style) await call("PATCH", `/chats/${chat.id}`, token, { style });
     return chat.id;
   });
+
+/** A group made by a friend of both, so the two people know each other only from there. */
+export async function meet(name: string, ...tokens: string[]): Promise<void> {
+  const { token } = await call("POST", "/accounts", "", { name: "Host" });
+  const members = [];
+  for (const guest of tokens) {
+    const { code } = await call("POST", "/invites", token);
+    await call("POST", "/invites/accept", guest, { code });
+    members.push({ type: "person", id: (await call("GET", "/me", guest)).account.id });
+  }
+  await call("POST", "/chats", token, { kind: "group", name, members });
+}

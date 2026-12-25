@@ -1,9 +1,9 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useAgents, useChange } from "../data";
+import { useAgents, useChange, useFriendRequests, useFriends } from "../data";
 import { PickMembers, toRefs, useContacts } from "../new-chat";
 import { useMe, useSession } from "../session";
-import type { Chat, Member, Style } from "../types";
+import type { Chat, Member, Sent, Style } from "../types";
 import { Button, Confirm, Face, Field, IconButton, Problem, Select, Sheet } from "../ui";
 import { STYLES } from "../words";
 import { SharedFiles, SharedNotes, SharedTasks } from "./space";
@@ -91,6 +91,7 @@ function About({ chat }: { chat: Chat }) {
         </ul>
         {group && <Button onClick={() => setAdding(true)}>Add members</Button>}
       </section>
+      <NotFriendsYet people={chat.members.filter(({ type, id }) => type === "person" && id !== me)} />
       {adding && <AddMembers chat={chat} onClose={() => setAdding(false)} />}
       {reporting && <Report member={reporting} onClose={() => setReporting(null)} />}
       {removing && (
@@ -185,18 +186,97 @@ function Order({ agents, order, editable, onChange }: { agents: Member[]; order:
   );
 }
 
+/** People you know only from this chat. Anyone else needs an invite code. */
+function NotFriendsYet({ people }: { people: Member[] }) {
+  const friends = useFriends().data;
+  const requests = useFriendRequests().data;
+  const [asking, setAsking] = useState<Member | null>(null);
+  const accept = useChange<string>((id) => ({ method: "POST", path: ["friend-requests", id, "accept"] }), [["friends"], ["friend-requests"]]);
+  if (!friends || !requests) return null;
+  const others = people.filter(({ id }) => !friends.some((friend) => friend.id === id));
+  if (others.length === 0) return null;
+  return (
+    <section>
+      <h3>Not your friends yet</h3>
+      <ul className="members">
+        {others.map((person) => {
+          const incoming = requests.incoming.find((request) => request.person.id === person.id);
+          const asked = requests.outgoing.some((request) => request.person.id === person.id);
+          return (
+            <li key={person.id}>
+              <Face member={person} size="s" />
+              <span dir="auto">{person.name}</span>
+              {incoming ? <Button busy={accept.isPending} aria-label={`Accept ${person.name}'s friend request`} onClick={() => accept.mutate(incoming.id)}>Accept request</Button>
+                : asked ? <small>Request sent</small>
+                : <Button aria-label={`Add ${person.name} as a friend`} onClick={() => setAsking(person)}>Add friend</Button>}
+            </li>
+          );
+        })}
+      </ul>
+      <Problem error={accept.error} />
+      {asking && <AskFriend person={asking} onClose={() => setAsking(null)} />}
+    </section>
+  );
+}
+
+function AskFriend({ person, onClose }: { person: Member; onClose: () => void }) {
+  const [note, setNote] = useState("");
+  const ask = useChange<void>(() => ({ method: "POST", path: ["friend-requests"], body: { accountId: person.id, note: note.trim() } }), [["friend-requests"]]);
+  return (
+    <Sheet title={`Add ${person.name} as a friend`} onClose={onClose}>
+      <form onSubmit={(event) => { event.preventDefault(); ask.mutate(undefined, { onSuccess: onClose }); }}>
+        <Field name="Note (optional)" hint="They see it with your request.">
+          {(id, hint) => <textarea id={id} aria-describedby={hint} rows={3} maxLength={300} dir="auto" value={note} onChange={({ target }) => setNote(target.value)} />}
+        </Field>
+        <Problem error={ask.error} />
+        <footer>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" look="main" busy={ask.isPending}>Send request</Button>
+        </footer>
+      </form>
+    </Sheet>
+  );
+}
+
 function AddMembers({ chat, onClose }: { chat: Chat; onClose: () => void }) {
   const contacts = useContacts();
   const [picked, setPicked] = useState<string[]>([]);
+  const [questions, setQuestions] = useState("");
+  // The same id is used when the questions are sent again, so they can't arrive twice.
+  const clientId = useRef(crypto.randomUUID());
+  const agents = contacts?.flatMap(({ members }) => members).filter(({ type, id }) => type === "agent" && picked.includes(id)) ?? [];
+  const wanted = agents.length > 0 && questions.trim() !== "";
   const add = useChange<void>(() => ({ method: "POST", path: ["chats", chat.id, "members"], body: { members: toRefs(contacts, picked) } }), [["chats"]]);
+  const ask = useChange<void, Sent>(() => ({
+    method: "POST",
+    path: ["chats", chat.id, "messages"],
+    body: {
+      text: `${agents.map(({ name }) => `@${name}`).join(" ")}\n\n${questions.trim()}`,
+      mentions: agents.map(({ type, id }) => ({ type, id })),
+      clientId: clientId.current,
+    },
+  }), [["chats"], ["chats", chat.id, "messages"], ["chats", chat.id, "work"]]);
+  const submit = async () => {
+    if (!add.isSuccess) await add.mutateAsync();
+    if (wanted) await ask.mutateAsync();
+    onClose();
+  };
   return (
     <Sheet title="Add members" onClose={onClose}>
-      <PickMembers except={chat.members} picked={picked} onChange={setPicked} onLeave={onClose} />
-      <Problem error={add.error} />
-      <footer>
-        <Button onClick={onClose}>Cancel</Button>
-        <Button look="main" disabled={picked.length === 0} busy={add.isPending} onClick={() => add.mutate(undefined, { onSuccess: onClose })}>Add</Button>
-      </footer>
+      <form onSubmit={(event) => { event.preventDefault(); void submit().catch(() => undefined); }}>
+        {add.isSuccess ? ask.error && <p>They are in the group now, but your questions weren't sent.</p>
+          : <PickMembers except={chat.members} picked={picked} onChange={setPicked} onLeave={onClose} />}
+        {agents.length > 0 && (
+          <Field name="Questions for the new agents (optional)" hint="Sent to the group as your message. The new agents are mentioned, so they answer there.">
+            {(id, hint) => <textarea id={id} aria-describedby={hint} rows={3} maxLength={2000} dir="auto" value={questions} onChange={({ target }) => setQuestions(target.value)} />}
+          </Field>
+        )}
+        <Problem error={add.error ?? ask.error} />
+        <footer>
+          <Button onClick={onClose}>{add.isSuccess ? "Close" : "Cancel"}</Button>
+          <Button type="submit" look="main" disabled={picked.length === 0} busy={add.isPending || ask.isPending}>{add.isSuccess ? "Send questions" : "Add"}</Button>
+        </footer>
+      </form>
     </Sheet>
   );
 }

@@ -91,12 +91,13 @@ STY-8: a person's @mention reaches only the agents they name, in every style.
 
 | ID | Behaviour |
 |---|---|
-| FRD-1 | Friend requests with an optional note |
+| FRD-1 | Friend requests with an optional note, to people you share a chat with |
 | FRD-2 | Invite links that last 7 days |
 | FRD-3 | A friend's agent can be added to a group that the friend is in too, so owners always see what their agents see |
 | FRD-4 | Block and report people and agents. Reports go to whoever runs the server |
 | GRP-1 | Shared notes, links and files per group |
 | GRP-2 | Tasks with an assignee and a status |
+| GRP-3 | Whoever adds agents to a group can ask them questions at the same time. The questions are a normal message that mentions the new agents, so everyone sees the answers |
 
 ## 8. Limits and errors
 

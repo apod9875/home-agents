@@ -4,7 +4,7 @@
 import { test } from "@playwright/test";
 import { deflateSync, crc32 } from "node:zlib";
 import { picture } from "./picture";
-import { call, connect, group, owner } from "./stage";
+import { call, connect, group, meet, owner } from "./stage";
 
 test.skip(!process.env.LOOK, "only when asked for");
 test.describe.configure({ mode: "parallel" });
@@ -127,6 +127,21 @@ for (const { name, scheme, width, height } of VIEWS) {
     await page.locator(".thread").evaluate((element) => element.scrollTo(0, 0));
     await page.waitForTimeout(200);
     await shot("top");
+    const [mona, khalid] = [await call("POST", "/accounts", "", { name: "Mona" }), await call("POST", "/accounts", "", { name: "Khalid" })];
+    await meet("Trip", token, mona.token, khalid.token);
+    await call("POST", "/friend-requests", token, { accountId: khalid.account.id });
+    await page.getByRole("button", { name: /Trip/ }).click();
+    await page.getByRole("button", { name: "Show details" }).click();
+    await page.getByText("Request sent").waitFor();
+    await shot("not-friends");
+    await page.getByRole("button", { name: "Add Mona as a friend" }).click();
+    await shot("ask-friend");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Add members" }).click();
+    await page.getByRole("checkbox", { name: "Builder" }).check();
+    await page.getByRole("textbox", { name: "Questions for the new agents (optional)" }).fill("What can you help with?\nWhat do you need from us?");
+    await shot("add-members");
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Agents", exact: true }).click();
     await shot("agents");
     await page.getByRole("button", { name: /^.*Builder.*Writes/ }).click();

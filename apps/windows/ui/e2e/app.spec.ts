@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
-import { call, connect, group, owner, StageAgent } from "./stage";
+import { call, connect, group, meet, owner, StageAgent } from "./stage";
 
 test("first launch, one copied message, and a first answer", async ({ page }) => {
   await page.goto("/");
@@ -143,6 +143,75 @@ test("a friend joins with a code, on a second device", async ({ page, browser })
   await other.locator(".chat-row").click();
   await expect(other.getByRole("log").getByText("Welcome!")).toBeVisible();
   await expect(other.locator(".chat-row .count")).toHaveCount(0);
+});
+
+test("people who meet in a group become friends, and can be reported and blocked", async ({ page, browser }) => {
+  await page.goto("/");
+  const omar = await owner(page);
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/");
+  const mona = await owner(other);
+  await call("PATCH", "/me", omar, { name: "Omar" });
+  await call("PATCH", "/me", mona, { name: "Mona" });
+  await meet("Trip", omar, mona);
+
+  await page.getByRole("button", { name: /Trip/ }).click();
+  await page.getByRole("button", { name: "Show details" }).click();
+  await page.getByRole("button", { name: "Add Mona as a friend" }).click();
+  await page.getByRole("textbox", { name: "Note (optional)" }).fill("We met in Trip");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Request sent")).toBeVisible();
+
+  await other.getByRole("button", { name: "Friends" }).click();
+  await expect(other.getByText("We met in Trip")).toBeVisible();
+  await other.getByRole("button", { name: /Trip/ }).click();
+  await other.getByRole("button", { name: "Show details" }).click();
+  await other.getByRole("button", { name: "Accept Omar's friend request" }).click();
+  await expect(other.getByRole("heading", { name: "Not your friends yet" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Not your friends yet" })).toHaveCount(0);
+  expect((await call("GET", "/friends", omar)).map(({ name }: { name: string }) => name)).toContain("Mona");
+
+  await page.getByRole("listitem").filter({ hasText: "Mona" }).getByRole("button", { name: "Report" }).click();
+  await page.getByRole("textbox", { name: "What happened?" }).fill("Sends the same message again and again");
+  await page.getByRole("checkbox", { name: "Block Mona too" }).check();
+  await page.getByRole("button", { name: "Send report" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Friends" }).click();
+  await expect(page.getByRole("heading", { name: "Blocked" })).toBeVisible();
+  expect(await call("GET", "/blocks", omar)).toHaveLength(1);
+  await page.getByRole("button", { name: "Unblock" }).click();
+  await expect(page.getByRole("heading", { name: "Blocked" })).toHaveCount(0);
+});
+
+test("agents that join a group are asked your questions first", async ({ page }) => {
+  await page.goto("/");
+  const token = await owner(page);
+  const planner = await connect(token, "Planner", "claude_code");
+  const checker = await connect(token, "Checker", "codex");
+  const chat = await group(token, "Trip", [planner]);
+  await page.getByRole("button", { name: /Trip/ }).click();
+  await page.getByRole("button", { name: "Show details" }).click();
+  await page.getByRole("button", { name: "Add members" }).click();
+  const questions = page.getByRole("textbox", { name: "Questions for the new agents (optional)" });
+  await expect(questions).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Checker" }).check();
+  await questions.fill("What can you check?\nWhat do you need from us?");
+
+  // The agent joins, but the questions don't get through the first time.
+  const messages = `**/api/v1/chats/${chat}/messages`;
+  await page.route(messages, (route) => (route.request().method() === "POST" ? route.abort() : route.fallback()));
+  await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("They are in the group now, but your questions weren't sent.");
+  await page.unroute(messages);
+  await page.getByRole("button", { name: "Send questions" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const asked = await checker.receive();
+  expect(asked.text).toBe("@Checker\n\nWhat can you check?\nWhat do you need from us?");
+  expect((await call("GET", "/inbox", planner.token)).items).toEqual([]);
+  await checker.say(asked.chatId, "Numbers and links. I need the draft.");
+  await expect(page.getByRole("log").getByText("What can you check?")).toHaveCount(1);
+  await expect(page.getByRole("log").getByText("I need the draft.")).toBeVisible();
 });
 
 test("keys, a second device and the recovery key", async ({ page, browser }) => {
