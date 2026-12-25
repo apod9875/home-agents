@@ -1,287 +1,191 @@
 ---
 name: Home Agents
-description: A group chat where you see the work move, in clear glass over cool steel.
+description: A plain, familiar group chat for people and their AI agents, with solid surfaces and one petrol accent.
 colors:
-  ground: "oklch(0.885 0.014 232)"
-  ground-dark: "oklch(0.285 0.02 240)"
-  ground-low: "oklch(0.835 0.018 235)"
-  ground-low-dark: "oklch(0.235 0.018 243)"
-  lamp: "oklch(0.975 0.045 78)"
-  lamp-dark: "oklch(0.43 0.05 66)"
-  ink: "oklch(0.235 0.022 245)"
-  ink-dark: "oklch(0.945 0.008 230)"
-  ink-soft: "oklch(0.405 0.022 243)"
-  ink-soft-dark: "oklch(0.825 0.016 235)"
-  glass: "oklch(0.985 0.006 230 / 0.56)"
-  glass-dark: "oklch(0.39 0.02 240 / 0.5)"
-  glass-solid: "oklch(0.955 0.008 232)"
-  glass-solid-dark: "oklch(0.3 0.018 240)"
-  glass-edge: "oklch(1 0 0 / 0.9)"
-  glass-edge-dark: "oklch(1 0 0 / 0.26)"
-  glass-low-edge: "oklch(0.45 0.03 240 / 0.16)"
-  glass-low-edge-dark: "oklch(0 0 0 / 0.4)"
-  shade: "oklch(0.36 0.04 240 / 0.2)"
-  shade-dark: "oklch(0.08 0.02 240 / 0.55)"
-  line: "oklch(0.4 0.03 240 / 0.2)"
-  line-dark: "oklch(0.9 0.02 230 / 0.18)"
-  well: "oklch(1 0 0 / 0.62)"
-  well-dark: "oklch(0.17 0.015 242 / 0.62)"
-  bubble: "oklch(1 0 0 / 0.62)"
-  bubble-dark: "oklch(0.38 0.02 240 / 0.72)"
-  bubble-hover: "oklch(1 0 0 / 0.82)"
-  bubble-hover-dark: "oklch(0.415 0.022 240 / 0.72)"
-  field-line: "oklch(0.52 0.03 240)"
-  field-line-dark: "oklch(0.66 0.02 235)"
-  hover: "oklch(0.4 0.04 240 / 0.09)"
-  hover-dark: "oklch(0.95 0.01 230 / 0.065)"
-  chosen: "oklch(1 0 0 / 0.72)"
-  chosen-dark: "oklch(0.95 0.01 230 / 0.1)"
-  paper: "oklch(0.985 0.009 95)"
-  paper-dark: "oklch(0.905 0.014 90)"
-  paper-ink: "oklch(0.245 0.02 245)"
-  paper-soft: "oklch(0.415 0.022 243)"
-  copper: "oklch(0.505 0.13 43)"
-  copper-dark: "oklch(0.785 0.115 58)"
-  copper-deep: "oklch(0.42 0.115 42)"
-  copper-deep-dark: "oklch(0.85 0.095 62)"
-  on-copper: "oklch(0.99 0.006 80)"
-  on-copper-dark: "oklch(0.22 0.04 50)"
-  danger: "oklch(0.475 0.165 22)"
-  danger-dark: "oklch(0.8 0.105 22)"
-  danger-wash: "oklch(0.6 0.19 22 / 0.13)"
-  danger-wash-dark: "oklch(0.7 0.17 22 / 0.17)"
-  good: "oklch(0.44 0.1 155)"
-  mine: "oklch(0.33 0.03 243)"
-  mine-dark: "oklch(0.46 0.03 238)"
-  on-mine: "oklch(0.98 0.005 230)"
-  code-ground: "oklch(0.27 0.02 245)"
-  code-ground-dark: "oklch(0.17 0.014 245)"
-  on-code: "oklch(0.93 0.01 230)"
-  scrim: "oklch(0.3 0.03 240 / 0.3)"
-  scrim-dark: "oklch(0.08 0.02 240 / 0.55)"
-  label-0: "oklch(0.45 0.12 250)"
-  label-1: "oklch(0.86 0.15 92)"
-  label-2: "oklch(0.49 0.17 24)"
-  label-3: "oklch(0.4 0.06 55)"
-  label-3-dark: "oklch(0.48 0.075 55)"
-  label-4: "oklch(0.46 0.1 152)"
-  label-5: "oklch(0.77 0.14 62)"
-  label-6: "oklch(0.3 0.015 250)"
-  label-6-dark: "oklch(0.51 0.018 250)"
-  label-7: "oklch(0.45 0.13 320)"
-  on-label: "oklch(0.99 0.005 230)"
-  on-label-1: "oklch(0.26 0.04 80)"
-  on-label-5: "oklch(0.25 0.05 50)"
+  ground: "#ffffff"
+  ground-dark: "#11191a"
+  side: "#f1f7f8"
+  side-dark: "#182123"
+  raised: "#ffffff"
+  raised-dark: "#1e282b"
+  bar: "#023f44"
+  bar-dark: "#043338"
+  on-bar: "#ecf6f6"
+  ink: "#142023"
+  ink-dark: "#e8eeef"
+  ink-soft: "#4d5d60"
+  ink-soft-dark: "#a9b5b7"
+  line: "#dae1e2"
+  line-dark: "#2e393b"
+  field-line: "#738487"
+  field-line-dark: "#69777b"
+  chosen: "#cbeaeb"
+  chosen-dark: "#213f42"
+  bubble: "#e9f0f1"
+  bubble-dark: "#232d30"
+  mine: "#006972"
+  mine-dark: "#085c64"
+  on-mine: "#f9fdfd"
+  accent: "#006972"
+  accent-dark: "#6ccbd0"
+  accent-deep: "#00545c"
+  accent-deep-dark: "#8bdce1"
+  on-accent: "#f9fdfd"
+  on-accent-dark: "#031a1c"
+  danger: "#ae1b24"
+  danger-dark: "#faa29f"
+  danger-wash: "#ffebe9"
+  danger-wash-dark: "#482424"
+  good: "#1d6839"
+  good-dark: "#7ed49d"
+  label-0-blue: "#0e5794"
+  label-1-yellow: "#f4cd4b"
+  on-label-1-yellow: "#2e220b"
+  label-2-red: "#ac262c"
+  label-3-brown: "#613f27"
+  label-3-brown-dark: "#7e5232"
+  label-4-green: "#22683b"
+  label-5-orange: "#f39e4c"
+  on-label-5-orange: "#341a09"
+  label-6-slate: "#282f35"
+  label-6-slate-dark: "#5f6770"
+  label-7-purple: "#743981"
+  on-label: "#f9fcfe"
 typography:
-  page-title:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "24px"
-    fontWeight: 640
-    lineHeight: 1.2
-    letterSpacing: "-0.005em"
-    fontVariation: "'wdth' 84"
-  chat-title:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "18px"
-    fontWeight: 640
-    lineHeight: 1.2
-    letterSpacing: "-0.005em"
-    fontVariation: "'wdth' 84"
-  section-title:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "18px"
-    fontWeight: 640
-    lineHeight: 1.3
-    fontVariation: "'wdth' 84"
-  sub-title:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 640
-    lineHeight: 1.35
-    fontVariation: "'wdth' 84"
-  day:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 640
-    lineHeight: 1.35
-    fontVariation: "'wdth' 84"
-  tab:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "14.5px"
-    fontWeight: 400
-    lineHeight: 1.5
-    fontVariation: "'wdth' 84"
-  ticket-name:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 660
+  headline:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
+    fontSize: "22px"
+    fontWeight: 650
     lineHeight: 1.25
-    fontVariation: "'wdth' 84"
-  name:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "1.06em"
-    fontWeight: 640
-    lineHeight: 1.5
-    fontVariation: "'wdth' 84"
-  face:
-    fontFamily: "Archivo Variable, Segoe UI Variable Display, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 640
-    lineHeight: 1
-    fontVariation: "'wdth' 80"
+  list-title:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
+    fontSize: "20px"
+    fontWeight: 650
+    lineHeight: 1.35
+  title:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
+    fontSize: "17px"
+    fontWeight: 650
+    lineHeight: 1.35
+  chat-name:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
+    fontSize: "16px"
+    fontWeight: 650
+    lineHeight: 1.25
   body:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.5
-  control:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+  strong:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
+    fontSize: "14px"
+    fontWeight: 650
+    lineHeight: 1.5
+  button:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
     fontSize: "14px"
     fontWeight: 600
     lineHeight: 1.5
-  field-label:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+  label:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
     fontSize: "13px"
     fontWeight: 600
     lineHeight: 1.5
   preview:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
     fontSize: "13px"
     fontWeight: 400
     lineHeight: 1.5
-  meta:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+  small:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
     fontSize: "12.5px"
     fontWeight: 400
     lineHeight: 1.5
-  ticket-meta:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
-    fontSize: "12.5px"
-    fontWeight: 400
-    lineHeight: 1.35
-  count:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+  tag:
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
     fontSize: "12px"
     fontWeight: 600
-    lineHeight: "20px"
-    fontFeature: "'tnum'"
+    lineHeight: 1.65
   code:
-    fontFamily: "Cascadia Code, ui-monospace, SF Mono, Consolas, monospace"
+    fontFamily: '"Cascadia Code", ui-monospace, "SF Mono", Consolas, monospace'
     fontSize: "13px"
     fontWeight: 400
     lineHeight: 1.55
-  secret:
-    fontFamily: "Cascadia Code, ui-monospace, SF Mono, Consolas, monospace"
-    fontSize: "14px"
-    fontWeight: 500
-    lineHeight: 1.5
 rounded:
-  tile-small: "5px"
-  tile: "7px"
-  tile-large: "9px"
-  person: "50%"
-  ticket: "5px"
-  round-small: "9px"
-  picture: "10px"
-  row: "12px"
-  card: "14px"
-  bubble: "16px"
-  bubble-corner: "5px"
-  control: "17px"
-  round: "18px"
-  composer: "26px"
-spacing:
-  gap: "10px"
-  rail-gap: "8px"
-  rail-inset: "12px"
-  thread-inline: "16px"
-  face-gap: "12px"
-  page-inline: "26px"
-  page-stack: "20px"
-  form-stack: "14px"
-  sheet-inline: "20px"
+  corner: "4px"
+  tile-xs: "5px"
+  tile-s: "6px"
+  small: "8px"
+  tile-m: "9px"
+  media: "10px"
+  tile-l: "11px"
+  round: "12px"
+  bubble: "14px"
+  newest: "17px"
 components:
   button-main:
-    backgroundColor: "{colors.copper}"
-    textColor: "{colors.on-copper}"
-    typography: "{typography.control}"
-    rounded: "{rounded.control}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.button}"
+    rounded: "{rounded.small}"
+    padding: "6px 14px"
+    height: "34px"
+  button-main-dark:
+    backgroundColor: "{colors.accent-dark}"
+    textColor: "{colors.on-accent-dark}"
+    typography: "{typography.button}"
+    rounded: "{rounded.small}"
     padding: "6px 14px"
     height: "34px"
   button-main-hover:
-    backgroundColor: "{colors.copper-deep}"
+    backgroundColor: "{colors.accent-deep}"
+    textColor: "{colors.on-accent}"
   button-plain:
-    backgroundColor: "{colors.chosen}"
-    textColor: "{colors.copper-deep}"
-    typography: "{typography.control}"
-    rounded: "{rounded.control}"
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.small}"
     padding: "6px 14px"
     height: "34px"
-  button-plain-hover:
-    backgroundColor: "{colors.glass-solid}"
   button-quiet:
-    textColor: "{colors.copper-deep}"
-    typography: "{typography.control}"
-    rounded: "{rounded.control}"
+    textColor: "{colors.accent-deep}"
+    typography: "{typography.button}"
+    rounded: "{rounded.small}"
     padding: "3px 10px"
     height: "28px"
-  button-quiet-hover:
-    backgroundColor: "{colors.hover}"
   button-danger:
     backgroundColor: "{colors.danger-wash}"
     textColor: "{colors.danger}"
-    typography: "{typography.control}"
-    rounded: "{rounded.control}"
+    typography: "{typography.button}"
+    rounded: "{rounded.small}"
     padding: "6px 14px"
     height: "34px"
-  icon-button:
-    textColor: "{colors.copper-deep}"
-    rounded: "{rounded.person}"
-    size: "34px"
   field:
-    backgroundColor: "{colors.well}"
+    backgroundColor: "{colors.raised}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.round-small}"
+    rounded: "{rounded.small}"
     padding: "6px 10px"
     height: "34px"
-  nav-item:
+  chat-row:
+    backgroundColor: "{colors.side}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.round-small}"
-    padding: "6px 10px"
-    height: "36px"
-  nav-item-chosen:
-    backgroundColor: "{colors.chosen}"
-  chat-row:
-    textColor: "{colors.ink}"
-    rounded: "{rounded.row}"
-    padding: "7px 10px"
-    height: "56px"
+    rounded: "{rounded.small}"
+    padding: "8px"
+    height: "62px"
   chat-row-chosen:
     backgroundColor: "{colors.chosen}"
-  card:
-    backgroundColor: "{colors.bubble}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.card}"
-    padding: "11px 15px"
-    height: "68px"
-  card-hover:
-    backgroundColor: "{colors.bubble-hover}"
-  ticket:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.paper-ink}"
-    typography: "{typography.ticket-name}"
-    rounded: "{rounded.ticket}"
-    padding: "15px 10px 9px"
-    width: "184px"
-  tile:
-    backgroundColor: "{colors.label-0}"
-    textColor: "{colors.on-label}"
-    typography: "{typography.face}"
-    rounded: "{rounded.tile}"
-    size: "34px"
-  bubble:
+  work-card:
+    backgroundColor: "{colors.side}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.small}"
+    padding: "6px 10px 6px 8px"
+    width: "164px"
+  bubble-other:
     backgroundColor: "{colors.bubble}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
@@ -293,384 +197,392 @@ components:
     typography: "{typography.body}"
     rounded: "{rounded.bubble}"
     padding: "8px 13px"
-  sheet:
-    backgroundColor: "{colors.glass-solid}"
+  bubble-mine-dark:
+    backgroundColor: "{colors.mine-dark}"
+    textColor: "{colors.on-mine}"
+    typography: "{typography.body}"
+    rounded: "{rounded.bubble}"
+    padding: "8px 13px"
+  composer:
+    backgroundColor: "{colors.raised}"
     textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.round}"
+    padding: "7px"
+  card:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.round}"
+    padding: "11px 15px"
+    height: "68px"
+  sheet:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
     rounded: "{rounded.round}"
     padding: "18px 20px 20px"
     width: "460px"
-  composer:
-    backgroundColor: "{colors.glass}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.composer}"
-    padding: "8px"
+  unread-count:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.tag}"
+    rounded: "{rounded.media}"
+    padding: "0 6px"
+    height: "20px"
 ---
 
 # Design System: Home Agents
 
 ## Overview
 
-**Creative North Star: "The Kitchen Pass"**
+**Creative North Star: "The Plain Group Chat"**
 
-The pass is the counter where a kitchen shows who has which order. Here it is a rail above the conversation. Paper tickets hang from a glass bar and move one way, from waiting, to working, to done.
+Home Agents looks like an ordinary group chat. Nobody has to learn it. A deep petrol bar holds the four places of the app. Beside it are a pale list and a white conversation. In the dark, the conversation is nearly black.
 
-The room is cool steel with one soft warm light from above. Bars and panels are clear glass. Paper is for things that get handed over: tickets, files, setup messages and secrets. Copper marks what you can act on.
+Nothing is there only to decorate. Every surface is solid and every colour has a job. The one thing an ordinary chat doesn't have is the work strip. It sits under the chat's name and shows which agent is waiting, working or done.
 
-The rest stays standard: a sidebar, a thread, a composer, and the usual controls of each platform. The world gives the type, the colours, the density and the rail. It doesn't change how a button or a field works.
+The values here come from the finished Windows app. The Android app (Jetpack Compose) and the iPhone and Mac app (SwiftUI) use the same look. Sizes are plain numbers: 1 is one px on Windows, one dp on Android and one pt on Apple systems.
 
-This file describes the Windows interface as built, in `apps/windows/ui`. The iPhone, Mac and Android apps carry over the same roles and rules with their own controls. Sizes are CSS pixels, measured for a pointer at a desk. Sizes for touch have not been designed yet.
+| Same everywhere | Windows only |
+|---|---|
+| All colours, light and dark | Three columns side by side, and their widths |
+| Bubble shapes, and your messages at the end edge | Every hover colour, and buttons that appear on hover |
+| Square agents, round people, and their 8 colours | Window breakpoints |
+| The work strip: its order, icons and words | Control heights made for a mouse |
+| The words for every state | Segoe UI and Cascadia Code |
+| Solid surfaces, corner radii, light and dark, right-to-left | Keyboard focus rings as drawn here |
+
+The phone layouts are not designed yet. This file doesn't describe them.
 
 **Key Characteristics:**
-- Cool steel ground, one warm light at the top.
-- Clear glass for bars and panels, with an opaque twin for every case where glass can't be used.
-- Paper tickets on a rail that moves one way.
-- Copper for actions.
-- Square tiles for agents, circles for people.
-- Condensed titles and names, the system face for everything you read.
+
+- Solid surfaces, one step of tone apart.
+- One accent: petrol.
+- Square agents and round people, each with one steady colour.
+- The system's own typeface, in a small range of sizes.
+- States written as words, with an icon in the work strip.
+- Thin lines instead of shadows. Only things that float have a shadow.
 
 ## Colors
 
-Cool, quiet neutrals carry the interface, so copper and the eight labels stand out.
-
-The source is in OKLCH, and the frontmatter has the exact values. A name with `-dark` is the dark value of the same token. A token without one is the same in both. The tables give the sRGB conversion for platforms that take hex. A percentage is the opacity. The light value of `lamp` is slightly outside sRGB, so its hex is clipped.
+The neutrals lean slightly towards petrol, so the whole app feels like one material. Each role has a light and a dark value. All values are sRGB. The source is OKLCH in `apps/windows/ui/src/styles.css`.
 
 ### Primary
 
-| Token | Light | Dark | Role |
+| Role | Light | Dark | Use |
 |---|---|---|---|
-| `copper` | `#9F461D` | `#F0A66C` | Fill of the main action, focus ring, checked boxes |
-| `copper-deep` | `#7E320F` | `#FBC08D` | Text and icons you can act on, main action under the pointer |
-| `on-copper` | `#FEFBF7` | `#291508` | Text and icons on copper |
+| **Petrol** (`accent`) | #006972 | #6ccbd0 | Main button, unread count, selected tab line, focus ring, active composer border |
+| **Deep Petrol** (`accent-deep`) | #00545c | #8bdce1 | Links, quiet buttons, "Working", "2 pending", hover on the main button |
+| **On Petrol** (`on-accent`) | #f9fdfd | #031a1c | Text and icons on `accent` |
+| **Your Bubble** (`mine`) | #006972 | #085c64 | Your own messages |
+| **On Your Bubble** (`on-mine`) | #f9fdfd | #f9fdfd | Text in your own messages |
+| **Petrol Bar** (`bar`) | #023f44 | #043338 | The navigation bar |
+| **On the Bar** (`on-bar`) | #ecf6f6 | #ecf6f6 | Icons and names on the bar |
+| **Chosen** (`chosen`) | #cbeaeb | #213f42 | The open chat, the picked mention, the details button while details are open |
+
+In the dark, `accent` turns bright and its text turns dark. `mine` stays deep and its text stays light. They are two roles, so don't use one for the other.
 
 ### Neutral
 
-| Token | Light | Dark | Role |
+| Role | Light | Dark | Use |
 |---|---|---|---|
-| `ground` | `#D0DBE1` | `#212C33` | Top of the window ground |
-| `ground-low` | `#BECBD3` | `#171F26` | Bottom of the window ground |
-| `lamp` | `#FFF4D6` | `#634A32` | Warm light from above, at the top of the ground only |
-| `ink` | `#151F28` | `#E8EEF1` | Main text, unread counts |
-| `ink-soft` | `#3F4B54` | `#BCC8CF` | Secondary text, times, hints, placeholders |
-| `line` | `#394A56` at 20% | `#D1E1E9` at 18% | Dividers |
-| `field-line` | `#5A6C79` | `#87949D` | Field borders, composer focus line |
-| `well` | `#FFFFFF` at 62% | `#0A1015` at 62% | Inside of fields |
-| `hover` | `#344B5B` at 9% | `#E8F0F4` at 6.5% | Any quiet surface under the pointer, quotes, inline code |
-| `chosen` | `#FFFFFF` at 72% | `#E8F0F4` at 10% | The selected row, tab or page, and plain buttons |
+| **Ground** (`ground`) | #ffffff | #11191a | The conversation and the pages |
+| **Side** (`side`) | #f1f7f8 | #182123 | The chat list, the details, work cards, code to copy |
+| **Raised** (`raised`) | #ffffff | #1e282b | Fields, composer, cards, sheets, menus, plain buttons |
+| **Bubble** (`bubble`) | #e9f0f1 | #232d30 | Messages from others |
+| **Ink** (`ink`) | #142023 | #e8eeef | Text |
+| **Soft Ink** (`ink-soft`) | #4d5d60 | #a9b5b7 | Times, hints, previews, placeholders, quiet icons |
+| **Line** (`line`) | #dae1e2 | #2e393b | Lines between areas, card borders |
+| **Field Line** (`field-line`) | #738487 | #69777b | Borders of fields, the composer and plain buttons |
 
-**Glass**
+### States
 
-| Token | Light | Dark | Role |
+| Role | Light | Dark | Use |
 |---|---|---|---|
-| `glass` | `#F6FBFD` at 56% | `#3C474F` at 50% | Fill of bars and panels, over a blur |
-| `glass-solid` | `#EBF1F5` | `#262F36` | Opaque glass: sheets, popups, overlays, and every fallback |
-| `glass-edge` | `#FFFFFF` at 90% | `#FFFFFF` at 26% | Bright top edge of glass |
-| `glass-low-edge` | `#465865` at 16% | `#000000` at 40% | Bottom edge of glass |
-| `shade` | `#294050` at 20% | `#000205` at 55% | All shadows |
-| `scrim` | `#20303B` at 30% | `#000205` at 55% | Behind an open sheet |
+| **Danger** (`danger`) | #ae1b24 | #faa29f | Text of problems and of buttons that remove something |
+| **Danger Wash** (`danger-wash`) | #ffebe9 | #482424 | The surface behind that text |
+| **Good** (`good`) | #1d6839 | #7ed49d | "Done" in the work strip |
 
-**Paper and messages**
+### Agent and person colours
 
-| Token | Light | Dark | Role |
-|---|---|---|---|
-| `paper` | `#FCFAF3` | `#E3DFD5` | Tickets, files, secrets, the "at work" tag |
-| `paper-ink` | `#182229` | `#182229` | Text on paper |
-| `paper-soft` | `#424D57` | `#424D57` | Secondary text on paper |
-| `good` | `#136239` | `#136239` | "Done" on a ticket. Used on paper only |
-| `bubble` | `#FFFFFF` at 62% | `#39444C` at 72% | Another person's bubble, cards |
-| `bubble-hover` | `#FFFFFF` at 82% | `#414E57` at 72% | Card under the pointer |
-| `mine` | `#283744` | `#495B67` | Your own bubble |
-| `on-mine` | `#F5F9FB` | `#F5F9FB` | Text in your own bubble |
-| `code-ground` | `#1E2830` | `#0A1015` | Code blocks |
-| `on-code` | `#E1E9ED` | `#E1E9ED` | Text in code blocks |
+Every agent and every person has one of these 8 colours. It is the same in every app and every chat. The number comes from the id, by the rule AGT-8 in `docs/spec.md`. Only 3 and 6 change in the dark.
 
-Paper stays light in the dark appearance, so its ink is the same in both.
+| Number | Name | Light | Dark | Letters |
+|---|---|---|---|---|
+| 0 | Blue | #0e5794 | #0e5794 | #f9fcfe |
+| 1 | Yellow | #f4cd4b | #f4cd4b | #2e220b |
+| 2 | Red | #ac262c | #ac262c | #f9fcfe |
+| 3 | Brown | #613f27 | #7e5232 | #f9fcfe |
+| 4 | Green | #22683b | #22683b | #f9fcfe |
+| 5 | Orange | #f39e4c | #f39e4c | #341a09 |
+| 6 | Slate | #282f35 | #5f6770 | #f9fcfe |
+| 7 | Purple | #743981 | #743981 | #f9fcfe |
 
-**Problems**
+These colours are only for the tile or circle. They never colour a name, a bubble or a state.
 
-| Token | Light | Dark | Role |
-|---|---|---|---|
-| `danger` | `#A5232F` | `#FAA29F` | Text of a destructive action or a problem |
-| `danger-wash` | `#DA4149` at 13% | `#F66C6D` at 17% | Fill behind danger text |
+### Fixed pairs
 
-### Labels
+| Part | Light | Dark |
+|---|---|---|
+| Code block, surface | #1e2830 | #0a1015 |
+| Code block, text | #e1e9ed | #e1e9ed |
+| Copy button on code, surface | #3a444d | #3a444d |
+| Copy button on code, text | #eff7fb | #eff7fb |
+| Selected place on the bar | #2d6064 | #2f565a |
+| Count on the bar, surface | #ecf6f6 | #ecf6f6 |
+| Count on the bar, text | #02353a | #02353a |
+| Dimming behind a sheet | #04191e at 38% | #000101 at 62% |
+| Shadow colour (`shade`) | #0f252b at 20% | #000101 at 60% |
 
-Each agent keeps one of eight label colours, the same in every app. The id decides which (AGT-8 in `docs/spec.md`):
+### Hover colours (Windows only)
 
-```text
-hash = 0
-for each byte of the id: hash = (hash * 31 + byte) mod 2^32
-label = hash mod 8
-```
+The code lays a thin wash (`hover`: #3a5c60 at 7.5%, or #e0f3f5 at 7% in the dark) over a solid surface. These are the solid results.
 
-Use unsigned 32-bit arithmetic that wraps. To check a port: an empty id gives 0, `a` gives 1, `ab` gives 1, and `0199f0c2-5b7e-7c3a-9f41-3d2c1b0a9e8f` gives 5.
+| On | Light | Dark |
+|---|---|---|
+| Ground | #f0f3f3 | #1f282a |
+| Side | #e4ebec | #263032 |
+| Raised | #f0f3f3 | #2c3739 |
+| Bar | #195055 | #1a464a |
+| Danger Wash | #f7d0cd | #5f3433 |
 
-| Label | Name | Light tile | Dark tile | Letters | Contrast, light / dark |
-|---|---|---|---|---|---|
-| 0 | Blue | `#0E5794` | `#0E5794` | `#F9FCFE` | 7.24 / 7.24 |
-| 1 | Yellow | `#F4CD4B` | `#F4CD4B` | `#2E220B` | 10.18 / 10.18 |
-| 2 | Red | `#AC262C` | `#AC262C` | `#F9FCFE` | 6.66 / 6.66 |
-| 3 | Brown | `#613F27` | `#7E5232` | `#F9FCFE` | 9.13 / 6.52 |
-| 4 | Green | `#22683B` | `#22683B` | `#F9FCFE` | 6.61 / 6.61 |
-| 5 | Orange | `#F39E4C` | `#F39E4C` | `#341A09` | 7.57 / 7.57 |
-| 6 | Graphite | `#282F35` | `#5F6770` | `#F9FCFE` | 13.25 / 5.58 |
-| 7 | Purple | `#743981` | `#743981` | `#F9FCFE` | 7.75 / 7.75 |
-
-The server picks a new agent's id so that its label is one its owner uses least. People's circles follow the same rule, but nothing keeps their colours apart. Two members of one chat can share a colour, so the name and initials always go with it.
+The Ground result is also the resting surface of a quoted message, on every platform.
 
 ### Named Rules
 
-**The Copper Rule.** Copper means you can act here. It fills the main action and colours the text and icons of other actions, and it also draws the keyboard focus ring, checked boxes and selected text. It never decorates, and it never shows who has the work or how it went.
+**The Petrol Rule.** Petrol is only for place, your own messages and actions. Place means where you are: the bar, the open chat, the selected tab, the focus. The build also uses it for three signals: the unread count, "2 pending" and "Working". Don't add more.
 
-**The Large Target Rule.** Rows, cards, tickets, files, tabs and pages are actions too, but they keep ink text. Their shape says they can be pressed.
+**The Word Rule.** A state always has a word. Colour is never the only sign. In the work strip the word also has an icon, because the cards are small and read at a glance.
 
-**The Two Signs Rule.** Colour never works alone. A status has a word and an icon, a member has initials and a shape, and a problem says what went wrong.
-
-### Contrast floors
-
-The floor is WCAG 2.2 AA: 4.5 to 1 for text, 3 to 1 for the edges of controls and the focus ring. The repository keeps no contrast report. These figures were calculated for this file from the source colours and the backgrounds in the review pictures, taken in a browser with a solid ground. Each is the lowest found for that pair.
-
-| Pair | Light | Dark |
-|---|---|---|
-| `ink` on the ground | 10.04 | 8.54 |
-| `ink-soft` on the ground | 5.42 | 5.85 |
-| `ink` on glass | 12.54 | 8.06 |
-| `ink-soft` on glass | 6.77 | 5.52 |
-| `ink-soft` on a chosen chat row | 8.50 | 5.31 |
-| `copper-deep` on glass | 6.70 | 5.87 |
-| `copper-deep` on the ground | 5.37 | 6.22 |
-| `copper-deep` on a plain button | 7.79 | 4.75 |
-| `on-copper` on `copper` | 6.03 | 8.63 |
-| `copper` focus ring against the ground | 3.75 | 4.95 |
-| `field-line` against the ground | 3.30 | 3.23 |
-| `ink-soft` on `glass-solid` | 7.89 | 7.94 |
-| `danger` on its wash, on `glass-solid` | 5.41 | 5.52 |
-| `paper-soft` on `paper` | 8.25 | 6.49 |
-| `good` on `paper` | 7.09 | 5.57 |
-| `on-mine` on `mine` | 11.50 | 6.69 |
-| `on-code` on `code-ground` | 12.26 | 15.58 |
-| Letters on a label, lowest of the eight | 6.61 | 5.58 |
-| `copper-deep` on a quiet button under the pointer | 4.75 | passes |
-| `ink-soft` on a card under the lamp, at rest and under the pointer | passes | 5.84, 5.25 |
-| `danger` on a card under the lamp, at rest and under the pointer | passes | 5.13, 4.61 |
-
-A problem message always sits on `glass-solid` under its wash, wherever it appears. Straight on the ground it would fall under 4.5.
-
-**Over Windows 11 Mica** the ground is 72% opaque, so what is behind the window counts. In the installed app that was a plain `#F3F3F3` in light and `#242424` in dark, also with Windows' transparency effects off. There `ink-soft` has 6.11 and 5.83, and `copper-deep` 6.05 and 6.19. They stay above 5 for anything between `#B4B4B4` and white in light, and up to `#505050` in dark. The test machine doesn't tint Mica with the wallpaper, so the tint itself has not been seen yet.
+**The Contrast Rule.** Text has a contrast of at least 4.5:1. Field borders have at least 3:1. The lowest measured text pair at rest is 5.44 in light and 5.41 in dark: `ink-soft` on `chosen`. The lowest field border is 3.92 in light and 3.25 in dark, against `raised`. Under the mouse, the danger button goes down to 4.97 and 5.32.
 
 ## Typography
 
-**Display Font:** Archivo, variable, at 84% width (with Segoe UI Variable Display and the system face behind it)
-**Body Font:** the system face (Segoe UI Variable Text on Windows)
-**Mono Font:** Cascadia Code (with the system's monospace behind it)
+**Text font:** the system's own. On Windows: Segoe UI Variable Text, then Segoe UI.
+**Code font:** Cascadia Code on Windows, then the system's own fixed-width font.
 
-Condensed Archivo reads like the print on an order ticket and fits long names into small places. Everything a person reads at length is in the system face.
+There is one text family. Size and weight do the work, not a second typeface. The phone sizes are not decided yet. Every app follows the text size set in the system.
 
 ### Hierarchy
 
-- **Page title** (Archivo 640, 24px, 1.2, -0.005em): the name of a page, and the first screen's heading.
-- **Chat title** (Archivo 640, 18px, 1.2, -0.005em): the open chat, on one line.
-- **Section title** (Archivo 640, 18px, 1.3): sections, sheets and empty screens.
-- **Sub-title** (Archivo 640, 15px, 1.35): small headings.
-- **Ticket name** (Archivo 660, 15px, 1.25): the agent on a ticket, on one line.
-- **Name** (Archivo 640, 1.06 times the text beside it, so 14.84px): names in rows, cards and messages, and bold text.
-- **Tab** (Archivo 400, 14.5px, 640 when chosen): the tabs in the details.
-- **Day** (Archivo 640, 13px): the day between messages, in `ink-soft`.
-- **Face** (Archivo 640 at 80% width): initials at 10.5px, 13px and 16px for the three sizes.
-- **Body** (system 400, 14px, 1.5): messages and all other text. Agents' text runs to 76ch, people's bubbles to 62ch.
-- **Control** (system 600, 14px): button text.
-- **Field label** (system 600, 13px) and **Preview** (system 400, 13px, `ink-soft`).
-- **Meta** (system 400, 12.5px, `ink-soft`): times, hints and second lines. On tickets the line height is 1.35 and the status is 600.
-- **Count** (system 600, 12px): unread counts. The "at work" tag has the same size at weight 400. Apart from initials, no text is smaller.
-- **Code** (mono 400, 13px, 1.55) and **Secret** (mono 500, 14px, 1.5). Inline code is 0.92 times its text.
+| Role | Size | Weight | Line height | Use |
+|---|---|---|---|---|
+| **Headline** | 22 | 650 | 1.25 | Page names: Agents, Friends, Settings |
+| **List title** | 20 | 650 | 1.35 | "Chats" above the list |
+| **Title** | 17 | 650 | 1.35 | Sheet names, sections, empty states |
+| **Chat name** | 16 | 650 | 1.25 | The name on top of a chat. One line, cut at its end |
+| **Body** | 14 | 400 | 1.5 | Messages, fields, everything else |
+| **Strong** | 14 | 650 | 1.5 | Names of senders, chats and agents |
+| **Button** | 14 | 600 | 1.5 | All buttons with text |
+| **Label** | 13 | 600 | 1.5 | Field names |
+| **Preview** | 13 | 400 | 1.5 | Last message in the list, quoted messages |
+| **Small** | 12.5 | 400 | 1.5 | Times, hints, the line under a chat's name |
+| **Tag** | 12 | 400 or 600 | 1.3 to 1.65 | Names on the bar, counts, states in the work strip |
+| **Code** | 13 | 400 | 1.55 | Code blocks. Inline code is 0.92 of its text |
 
-Headings inside a message are smaller than those of the interface: 19px, 17px, then 15px.
-
-To carry this over, set Archivo's `wdth` axis to 84, or 80 on faces, and `wght` to 640 or 660. The bundled font covers Latin and Vietnamese. Arabic names fall back to the system face, so a title can mix the two. The sizes are fixed in pixels here. PRODUCT.md asks every app to follow the system's text size, so tie each role to a scaling text style.
-
-### Named Rules
-
-**The Names and Titles Rule.** Archivo is for titles, names, tabs, days, initials and bold text. Messages, controls and hints use the system face.
-
-**The Columns Rule.** Times, counts, code and table cells use figures of equal width, so numbers line up.
-
-**Segoe UI Variable** was checked in the installed app on the first screen, the form for a local agent and a chat, and everything fits. The other screens were reviewed only with a different system face.
+- Headings inside a message are 19, 17 and 15.
+- A message is at most 72 characters wide. An explanation in Settings is at most 62.
+- Times and counts use digits of equal width.
+- 650 is a variable weight. Where the font doesn't have it, use semibold (600).
 
 ## Layout
 
-The window is a sidebar and one main area, with 10px around and between them. The sidebar is 292px wide and always there. The window opens at 1180 by 760 and can't go below 720 by 520.
+Space is tight but regular. Parts that belong together are 4 to 9 apart. Separate parts are 14 to 20 apart. The conversation has 20 at both sides.
 
-- **Sidebar:** four pages in a grid of two by two, then the chats. A chat row is at least 56px high, with a 40px place for faces.
-- **Chat:** the header (at least 52px) and the rail float at the top, the composer floats at the bottom, and the messages scroll between and beneath them. Messages are at most 860px wide and centred, the composer 892px.
-- **Details:** a 312px panel at the end of the chat, with four tabs.
-- **Pages:** one column of at most 760px, centred, with 26px at the sides and 20px between blocks. Forms are at most 420px wide in Settings.
-- **Sheets:** 460px, or 600px for an agent or a note. They stay at least 20px from the window's edges.
+### Same everywhere
 
-Below 1040px the details cover the chat and gain a close button. Below 860px the sidebar is 236px and the page sides are 14px.
+- The chat has this order, from the top: name, work strip, messages, composer.
+- Other people's and agents' messages start at the start edge, beside their tile. Yours sit at the end edge, without a tile.
+- Messages from one sender within 5 minutes stay together. They are 4 apart, and only the first has the tile, the name and the time. Otherwise the space is 14.
+- A new day has its name in the middle: Today, Yesterday, a weekday, then a date.
+- Everything mirrors in right-to-left languages. Use start and end, never left and right. A name in the other direction still starts beside its tile. Code always runs left to right.
 
-Space comes in small steps, mostly between 4px and 20px. Only the 10px `gap` is a token in the source. The other names in the frontmatter were given here to values the build repeats.
+### Windows only
 
-### Named Rules
-
-**The Quiet Edge Rule.** Messages fade to 12% as they pass under the rail and the composer. Nothing readable competes with the text on the glass.
-
-**The Start and End Rule.** Place things by start and end, never by left and right. In right-to-left the whole layout mirrors: sidebar, tiles, rail, details and Send. The one exception is code, which always starts at the left, so its copy button stays at the right.
+- **Columns:** bar 72, chat list 280, then the conversation. The details open as a column of 312 at the end.
+- **Window:** opens at 1180 by 760. The smallest is 720 by 520.
+- **Below 1040:** the details lie over the conversation.
+- **Below 860:** the list narrows to 232, and the details take the place of the conversation.
+- **Widths:** messages and composer at most 820, pages at most 760, both in the middle. The first-agent panel is at most 500.
+- **Top rows:** 60 high in the list, the chat and the details, so their lines meet.
+- **Rows:** a chat 62, an agent card 68, a member 36, a line in Settings 42.
+- **Controls:** buttons and fields 34, quiet buttons 28, icon buttons 34 by 34. These are for a mouse.
 
 ## Elevation & Depth
 
-Depth comes from glass and light. Shadows are short, soft and tinted steel, and they all use `shade`.
-
-From back to front:
-
-1. **Ground:** `ground` to `ground-low`, top to bottom. The `lamp` is an ellipse of light over it, centred at 58% across and 14% above the window. Its radii are 110% of the width and 62% of the height, and the light is gone 72% of the way out.
-2. **Messages and pages**, directly on the ground. Bubbles and cards are a thin white wash in light and a steel one in dark, with no blur. In dark the wash is thick enough for soft text to stay readable where a card passes under the lamp.
-3. **Tickets**, then the 14px glass bar of the rail drawn over their tops.
-4. **Glass bars:** the header, the composer and the sidebar.
-5. **The details**, when they cover the chat. They are opaque then.
-6. **Sheets**, opaque, over a `scrim`.
-
-One glass surface is a `glass` fill over a 22px blur of what is behind it, with saturation 1.7 and brightness 1.03. It has a bright 1px line along its top, a fainter line around it (34% of `glass-edge`) and a dark line along its bottom.
-
-On Windows 11 the ground is 72% opaque, so Mica shows through it. The glass itself is the same.
-
-### When glass isn't allowed
-
-| Setting | What changes |
-|---|---|
-| Reduced transparency | Glass becomes `glass-solid` with no blur. Edges and shadows stay |
-| More contrast | Glass becomes `glass-solid` with no blur, and one 1.5px `field-line` border replaces its edges and shadows. `ink-soft` becomes `ink`, and `line` becomes `field-line` |
-| Forced colours (Windows contrast themes) | Glass, tickets, cards and buttons get a 1px border. What is chosen takes the system's highlight. Faces keep their label colours |
-
-Where a system can't blur what is behind a surface, use the reduced transparency column. No other fallback exists in the build.
+The app is flat. Tone and thin lines separate areas: `side` for lists, `ground` for the conversation, `raised` for what you fill in or pick up. Lines are 1 thick.
 
 ### Shadow Vocabulary
 
-- **Glass** (`0 1px 2px var(--shade), 0 10px 28px -14px var(--shade)`, with the inner lines above): every glass surface.
-- **Ticket** (`0 1px 1px var(--shade), 0 8px 16px -9px var(--shade)`): paper hanging from the bar.
-- **Resting** (`0 1px 2px var(--shade)`): cards, files, and the chosen row, tab or page.
-- **Main action** (`inset 0 1px 0 oklch(1 0 0 / 0.28), 0 1px 2px var(--shade)`): the main button.
+Only parts that float over others have a shadow. Each also has a 1 thick outline in `line`. The details have that line only at their start edge.
+
+- **Newest button** (`0 3px 10px` in `shade`): the button that returns to the last message.
+- **Mention menu** (`0 8px 24px -4px` in `shade`): the menu over the composer.
+- **Sheet** (`0 18px 48px -8px` in `shade`): dialogs, over the dimmed window.
+- **Details over the chat** (`-10px 0 24px -10px` in `shade`): Windows only, below 1040. It mirrors in right-to-left.
 
 ### Motion
 
-Motion shows where something went. Things that move use `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+Motion shows a change and then stops. `ease` is `cubic-bezier(0.2, 0.8, 0.2, 1)`.
 
-| What | Motion | With reduced motion |
-|---|---|---|
-| A ticket changes place | Slides there, 240ms | Is simply there |
-| A new ticket | Fades in and drops 10px, 200ms, ease-out | Is simply there |
-| A sheet opens | Fades in and rises 10px, 200ms | Appears at once |
-| Pointer on a ticket | Moves down 2px, 180ms | Moves at once |
-| A button is pressed | Shrinks to 97%, 150ms | Shrinks at once |
-| A surface under the pointer | Changes colour, 150ms | Changes at once |
-| Actions on a message | Fade in, 120ms | Appear at once |
-| Loading rows | Fade to 45% and back, 1.4s each way | Stay still |
-| The message a ticket leads to | A 6px ring fades, 1.2s | The ring stays still while the message has the focus |
+- Colour changes under the mouse: 150 ms. Message buttons fade in 120 ms.
+- A pressed button shrinks to 0.97.
+- A sheet comes up by 10 and fades in: 200 ms, `ease`.
+- A new card in the work strip comes down by 10: 200 ms, ease-out. A card that changes place slides there: 240 ms, `ease`.
+- The message you jump to gets a ring of 6 in petrol at 34%. It fades in 1200 ms.
+- Loading rows fade to 45% and back, 1400 ms each way.
+- With reduced motion, nothing moves or fades. The ring stays still.
 
 ### Named Rules
 
-**The Opaque Twin Rule.** Text that floats over other text gets `glass-solid`: sheets, the mention list, the details over the chat, "Newest" and "more". Clear glass is for bars and panels that have their own place.
+**The Solid Rule.** Every surface is solid. There is no glass, no blur and no see-through panel, on any platform. The dimming behind a sheet is a plain colour without blur.
 
 ## Shapes
 
-Corners are round and get rounder with size: 9px on fields, 12px on rows, 14px on cards, 18px on glass panels and 26px on the composer. Buttons have fully round ends (17px on a 34px button).
+Corners are gently round. Big parts are rounder than small ones.
 
-Paper is the exception. A ticket has square top corners, where the bar holds it, and 5px at the bottom. In the sheet that lists every ticket, all four corners are 5px.
+| Part | Radius |
+|---|---|
+| Sheets, cards, panels, composer, menus | 12 |
+| Buttons, fields, chat rows, work cards, problems | 8 |
+| Message bubble | 14 |
+| The bubble corner beside its sender | 4 |
+| Code blocks, pictures | 10 |
+| Unread count | 10, at 20 high |
+| Newest button | 17, at 34 high |
 
-A bubble has 16px corners and one 5px corner at the top, on its sender's side. An agent's answer has no bubble.
+**Bubbles.** The first bubble of a group has one corner of 4: the top start corner for others, the top end corner for you. The bubbles after it have 14 on all corners. There is no tail.
 
-Glass has its fine edge lines and fields have a 1px border. Cards, bubbles and tickets have none.
+**Tiles and circles.** An agent is a square with round corners. A person is a full circle. Both hold one or two capital letters in weight 650: the first letters of the first and last word, or the first two letters of a single word.
+
+| Size | Side | Agent radius | Letters | Where |
+|---|---|---|---|---|
+| Extra small | 19 | 5 | 11, one letter | Up to three together, for a chat with several others |
+| Small | 24 | 6 | 10.5 | Work strip, members, menus, tasks |
+| Medium | 36 | 9 | 13 | Messages, chat list |
+| Large | 44 | 11 | 16 | Agent and friend cards |
+
+**App icon.** On a canvas of 1024: a petrol square (#006972) of 896 with radius 204. On it is a white speech bubble with an orange square (#f39e4c, side 180, radius 44) and a dark petrol circle (#023f44, radius 92). An agent and a person share one conversation.
 
 ### Named Rules
 
-**The Tile and Circle Rule.** An agent is a square tile and a person is a circle, everywhere and at every size. Tiles are 24, 34 and 44px with 5, 7 and 9px corners. Circles have the same sizes.
+**The Two Shapes Rule.** Agents are square and people are round, everywhere and at every size. The word "Agent" also stands beside an agent's name in a chat.
 
 ## Components
 
-Controls are plain and familiar. The rail is where this product looks like nothing else.
-
-Every control shows keyboard focus with a 2.5px copper ring, 2px away from it. The composer is the exception: its whole edge becomes a 1.5px `field-line`. Icons are outlines, 18px with a 1.9 stroke, 16px in buttons and 13px with a 2.4 stroke on tickets.
-
-### Ticket rail (signature)
-
-The rail answers one question: who has the work now.
-
-- **Where:** under the chat header, in every chat with an agent. With no work it shows one line that says who gets the next message.
-- **Bar:** glass, 14px high, over the tops of the tickets.
-- **Ticket:** 184px wide, 8px apart, starting 12px in. It has the agent's 24px tile, the name, the status and one line of the request.
-- **Order:** waiting, then working, then done, from start to end. Within a status, the server's order is kept.
-- **Status:** an hourglass and "Waiting" in `paper-soft`, a filled triangle and "Working" in `paper-ink`, a tick and "Done" in `good`.
-- **Time:** at the end of the status line. While work is open it says how long ago the agent read the request, or how long ago it was asked if nobody has read it. It updates every 30 seconds. Once done, it is the time of the answer.
-- **Room:** only whole tickets, and always at least one. The number that fits is the room plus 8, divided by 192, rounded down. Finished tickets give up their place first. The rest are counted at the end, as in "2 more", which opens a sheet with all of them.
-- **Press:** goes to the answer, or to the request if there is none yet, and marks that message.
-- **Movement:** a ticket slides when its status moves it. Measure its place from the start edge, so nothing slides when only the width changes.
-- **Right-to-left:** waiting is at the right and work moves left. The tile, the time and the count mirror with it. The triangle doesn't turn.
-
-### Faces
-
-Initials in Archivo on a label colour. Two words give the first letter of the first and last, one word gives its first two letters. Small (24px) goes on tickets, in lists and in the chat header. Medium (34px) goes beside messages, large (44px) on agent and friend cards. A group shows up to three members at 19px.
-
 ### Buttons
 
-Direct and calm. At least 34px high with 6px by 14px of padding, and an optional 16px icon at the start.
+Plain and clear. The text says what happens. Radius 8, padding 6 by 14, 34 high, text 14 in weight 600. An icon is 16, with 7 between it and the text.
 
-- **Main:** `on-copper` on `copper`, `copper-deep` under the pointer. For the action the screen is for.
-- **Plain:** `copper-deep` on `chosen` with a `line` border, `glass-solid` under the pointer.
-- **Quiet:** `copper-deep` with no fill, 28px high, `hover` under the pointer. For actions repeated in a list.
-- **Danger:** `danger` on `danger-wash`. A sheet asks first when something can't be undone.
-- **Icon:** a 34px circle, `copper-deep`. Its name shows as a tip and is read aloud.
-- **States:** pressed is 97% size. Disabled is 55% opacity, 50% for icon buttons.
+- **Main:** `accent` with `on-accent`. For the main action of a view or sheet.
+- **Plain:** `raised` with a `field-line` border. For other actions.
+- **Quiet:** no surface, `accent-deep` text, 28 high, padding 3 by 10. In rows that repeat, the text is `ink-soft` in weight 500.
+- **Danger:** `danger-wash` with `danger` text. To remove, delete or report.
+- **Icon button:** 34 by 34, icon 18 in `ink-soft`. Its name shows as a tip and is read aloud.
+- **Disabled:** 55% strength. An icon button has 50%.
+- **Focus:** an outline of 2 in `accent`, 2 away from the part.
+- **Hover (Windows only):** main turns to `accent-deep`. The others take the hover colour of their surface.
 
-### Messages
-
-- **From an agent:** a tile, the name, the word "Agent" and the time, then text straight on the ground.
-- **From another person:** a circle, the name and the time, then a `bubble`.
-- **Yours:** "You" and the time, then a `mine` bubble at the end side, with no face.
-- **Together:** messages from one sender within five minutes share one header and sit 4px apart instead of 14px.
-- **Actions:** Reply and Recall appear with the pointer or keyboard focus. Touch needs another way in.
-- **Files:** paper, with the name, the size and a download icon. Pictures show above, up to 380 by 300px.
-
-### Composer
-
-One glass pill with Attach at the start and Send at the end. The text grows to 190px, then scrolls. Typing @ opens the mention list above it, which shows each member's face, name, and "Agent" or "Person". A failed send keeps the text and says so.
-
-### Chat rows
-
-Faces, the name and the time, then the last message. "2 at work" on paper and an unread count on `ink` sit at the end, so both show without opening the chat. The chosen row has a `chosen` fill and a small shadow.
-
-### Cards and lines
-
-Agents and friends are cards: `bubble`, 14px corners, at least 68px high, with a large face. Devices, keys and codes are plain lines, 42px high with a `line` between them.
+Anything that can't be undone asks first, in a sheet. It has Cancel and a danger button that repeats the action, such as "Remove agent".
 
 ### Fields
 
-A `well` with a 1px `field-line` border, 9px corners and 34px of height. The label is above and the hint below. Placeholders are `ink-soft` at full strength. A problem is `danger` on `danger-wash`, in words.
+The name is above the field, and a hint is below it. `raised` surface, `field-line` border of 1, radius 8, padding 6 by 10, 34 high. Placeholders are `ink-soft`. A list to choose from has an arrow at its end. Checkboxes are the system's own, in petrol, 17 on Windows.
 
-### Navigation and tabs
+A problem is a sentence in `danger` on `danger-wash`, padding 8 by 11. It appears near what caused it. Where it helps, "Try again" stands beside it.
 
-Pages and tabs both show what is chosen with a `chosen` fill, heavier text and a small shadow. Pages have an 18px icon beside the name. Tabs sit in a rounded track of `hover`.
+### Navigation
 
-### Sheets
+Four places, in this order: Chats, Agents, Friends, Settings. Each has an icon and its name.
 
-Opaque glass, 18px corners, a title and a close button. Actions are at the end of the foot, with the one that finishes the task last.
+On Windows this is the petrol bar at the start edge. Icons are 21 and names 12. Settings is at the bottom. The current place has a lighter petrol surface and weight 600. New friend requests show as a count on Friends.
+
+### Chat row
+
+A tile of 36, then the name and time, then the last message and any signals. In a group, the message starts with its sender: "Writer: Done." Your own starts with "You:". The open chat has the `chosen` surface. "2 pending" means two agents still have to answer. The petrol count is the number of unread messages, up to "99+".
+
+### Work strip
+
+The signature part. It is under the chat's name in every chat that has an agent. It answers one question: who has the work?
+
+Each agent with work has a card: tile of 24, name in 13 weight 600, then icon, word and time. The card is `side` with a `line` border and radius 8. On Windows it is 164 wide, with 8 between cards.
+
+| Word | Icon | Colour | Time |
+|---|---|---|---|
+| **Waiting** | Hourglass | `ink-soft` | How long ago it was asked |
+| **Working** | Filled play triangle | `accent-deep`, weight 600 | How long ago it read the message |
+| **Done** | Check mark | `good` | The clock time of the answer |
+
+- The order is always Waiting, Working, Done.
+- Only whole cards show. If there is no room, done work gives up its place first.
+- "1 more" opens a sheet called "Who has the work" with every card and its request.
+- Choosing a card goes to the answer, or to the request if there is no answer yet.
+- Without work, the strip says who will get your next message, such as "Every agent gets your messages."
+
+### Messages
+
+Above the bubble are the name in weight 650, "Agent" for an agent, and the time. Your own say "You". The bubble has padding 8 by 13. Others use `bubble`, you use `mine`.
+
+- A quoted message is one line above the bubble, on the hover colour of Ground, radius 8.
+- Inline code and quotes in a message have the text colour at 8% behind them.
+- A file is a small `raised` card with an icon, its name, its size and a download icon. A picture is at most 380 by 300, above its file card.
+- A recalled message says "Message recalled" in `ink-soft` italics, without a bubble. Recall asks first, because it can't be undone.
+- On Windows, Reply and Recall appear beside the bubble on hover or keyboard focus. Their space is always kept, so nothing moves. Without a mouse, both must still be reachable. How is not decided yet.
+
+### Composer
+
+One solid box: attach at the start, text in the middle, Send at the end. `raised`, `field-line` border, radius 12, padding 7. While you write, the border is `accent` and 2 thick. It grows with the text, to 190 on Windows. Send has an icon and its word.
+
+Typing @ opens the mention menu. Each row has a tile or circle, a name, and the word "Agent" or "Person". In a chat you only watch, a sentence takes the composer's place.
+
+### Details
+
+What a chat holds besides its messages: four tabs called About, Tasks, Notes and Files. The surface is `side`. The selected tab has `ink` text in weight 600 and a line of 2 in `accent`. The others are `ink-soft`. A finished task is `ink-soft` and struck through, and its status says Done.
+
+### Cards and sheets
+
+An agent or friend has a card: `raised`, `line` border, radius 12, padding 11 by 15, tile of 44. A sheet is `raised` with radius 12, at most 460 wide, or 600 for longer content. Its name and a Close button are on top, and its actions are at the end below.
+
+### Words for states
+
+Use exactly these words in every app.
+
+| Where | Words |
+|---|---|
+| Work strip | Waiting, Working, Done |
+| Chat list | "2 pending" |
+| Agent | Active now (seen in the last 5 minutes), "Last active 12 min ago", "Connected, not heard from yet", Disconnected |
+| Agent on this computer | "On this computer", "Switched off", "Can't answer" |
+| Task | To do, Doing, Done |
+| File | Uploading |
+| Copy button | Copy, then Copied with a check mark |
+| Message | "Message recalled" |
+| No connection | "Connecting again. New messages will appear once it's back." with a crossed-out Wi-Fi icon |
+| Short times | now, 5 min, 3 h, 2 d |
+
+Icons are simple outlines, 18 in size with a stroke of 1.9 on a grid of 24. Agent states, task states, "2 pending" and problems are words without an icon.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** read an agent's label from its id with the AGT-8 rule, and check it against the four examples above.
-- **Do** give every glass surface its `glass-solid` twin for reduced transparency and more contrast.
-- **Do** keep waiting, working and done in that order from start to end, and mirror it in right-to-left.
-- **Do** show whole tickets only, and count the rest.
-- **Do** show every status with its word and its icon.
-- **Do** use square tiles for agents and circles for people at every size.
-- **Do** put text that floats over other text on `glass-solid`.
-- **Do** measure contrast again on each platform. System glass is not this glass.
+- **Do** keep every surface solid, on every platform.
+- **Do** use petrol only for place, your own messages and actions.
+- **Do** give every state a word, and an icon too in the work strip.
+- **Do** draw agents as squares and people as circles, with the colour from AGT-8.
+- **Do** keep text at 4.5:1 or more and field borders at 3:1 or more, in light and dark.
+- **Do** use `field-line` for the border of anything you type in, and `line` only to separate.
+- **Do** follow the system: light or dark, text size, more contrast, reduced motion. With more contrast, `ink-soft` becomes `ink` and `line` becomes `field-line`.
+- **Do** use each platform's own standard controls, in these colours.
+- **Do** write short sentences that say what an action does and what happens next.
 
 ### Don't:
 
-- **Don't** use copper for a status, a label or decoration.
-- **Don't** use `good` off paper. It has one value, made for a light surface.
-- **Don't** put a problem message straight on the ground. Give it `glass-solid` behind the wash.
-- **Don't** set messages, controls or hints in Archivo.
-- **Don't** put an agent's answer in a bubble.
-- **Don't** animate a ticket when only the width of the window changed.
+- **Don't** use glass, blur or see-through panels, even where the platform offers them as its default.
+- **Don't** show a state by colour alone.
+- **Don't** use the 8 agent and person colours for anything but tiles and circles.
+- **Don't** use `accent` for your own bubble in the dark. Use `mine`.
+- **Don't** put a shadow on a card, a row or a bubble. Only floating parts have one.
+- **Don't** hide an action behind hover where there is no mouse.
+- **Don't** copy the Windows columns or mouse sizes to a phone.

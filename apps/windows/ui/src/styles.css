@@ -261,6 +261,7 @@ form:not(.inline) > .button { align-self: flex-start; }
 .code pre { overflow-x: auto; padding: 11px 13px; border-radius: 10px; background: light-dark(oklch(0.27 0.02 245), oklch(0.17 0.014 245)); color: oklch(0.93 0.01 230); font: 13px/1.55 var(--mono); }
 .code pre code { padding: 0; background: none; font: inherit; }
 /* Code always starts at the left, so its button stays at the right. */
+.code .button:hover:not(:disabled) { background: oklch(0.46 0.02 245); }
 .code .button { position: absolute; inset: 5px 5px auto auto; background: oklch(0.38 0.02 245); color: oklch(0.97 0.01 230); opacity: 0; }
 .code:is(:hover, :focus-within) .button { opacity: 1; }
 .table { overflow-x: auto; }
