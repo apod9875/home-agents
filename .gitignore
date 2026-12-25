@@ -27,7 +27,7 @@ apps/android/.cxx/
 *.jks
 
 # ---- Apple / Xcode ----
-apps/apple/.build/
+apps/apple/**/.build/
 apps/apple/DerivedData/
 apps/apple/*.xcodeproj/xcuserdata/
 apps/apple/*.xcodeproj/project.xcworkspace/xcuserdata/
