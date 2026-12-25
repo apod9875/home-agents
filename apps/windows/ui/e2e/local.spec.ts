@@ -2,6 +2,7 @@
 // Tauri's commands is used here too. The stand-in plays a program that answers in capitals.
 
 import { expect, test } from "@playwright/test";
+import { picture } from "./picture";
 
 test("an agent runs on this computer, answers, and can be switched off", async ({ page }) => {
   await page.addInitScript(() => {
@@ -43,7 +44,7 @@ test("an agent runs on this computer, answers, and can be switched off", async (
       local_agents: () => agents.map((agent) => ({ ...agent })),
       choose_folder: () => "/work/website",
       add_local_agent: async ({ input }) => {
-        if (input.command.startsWith("missing")) throw { code: "program", message: "couldn't start missing: it isn't installed, or isn't on the PATH" };
+        if (input.command.startsWith("missing")) throw { code: "program", message: "Couldn't start missing: it isn't installed, or isn't on the PATH" };
         const { code } = await send("POST", "pairing-codes");
         const paired = await send("POST", "pair", { code, name: input.name, kind: input.kind }, "");
         const agent = { id: paired.agent.id, command: input.command, folder: input.folder, on: true, problem: null };
@@ -75,7 +76,17 @@ test("an agent runs on this computer, answers, and can be switched off", async (
   await page.getByRole("textbox", { name: "Command" }).fill("missing --now");
   await page.getByRole("button", { name: "Run on this computer" }).click();
   await expect(page.getByRole("alert")).toHaveText(/isn't installed/);
-  if (process.env.LOOK) await page.screenshot({ path: "../../../.impeccable/review/windows-light-local.png" });
+  // The open form is taller than the window. Both of its ends can be reached.
+  const main = page.getByRole("main");
+  for (const [size, width, height] of [["small", 760, 600], ["light", 1180, 760]] as const) {
+    await page.setViewportSize({ width, height });
+    await main.evaluate((element) => element.scrollTo(0, 0));
+    await expect(page.getByRole("heading", { name: "Connect your first agent" })).toBeInViewport({ ratio: 1 });
+    await picture(page, `${size}-local-top`);
+    await main.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    await expect(page.getByRole("button", { name: "Run on this computer" })).toBeInViewport({ ratio: 1 });
+    await picture(page, `${size}-local-end`);
+  }
   await page.getByRole("textbox", { name: "Command" }).fill("codex exec -");
   await page.getByRole("button", { name: "Run on this computer" }).click();
 
@@ -88,7 +99,7 @@ test("an agent runs on this computer, answers, and can be switched off", async (
   await page.getByRole("main").getByRole("button", { name: /Local helper.*On this computer/ }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toContainText("codex exec -");
-  if (process.env.LOOK) await page.screenshot({ path: "../../../.impeccable/review/windows-light-local-agent.png" });
+  await picture(page, "light-local-agent");
   const answers = sheet.getByRole("checkbox", { name: "Answer while Home Agents is open" });
   await expect(answers).toBeChecked();
   await answers.click();

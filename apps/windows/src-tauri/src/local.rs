@@ -20,7 +20,7 @@ use tauri::{AppHandle, Emitter, Manager, async_runtime::JoinHandle};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 
 use crate::{
-    session::{Answer, Failure, Session},
+    session::{Answer, Failure, Session, sentence},
     vault::Vault,
 };
 
@@ -125,6 +125,7 @@ fn start(app: &AppHandle, agent: Saved) {
 async fn run(app: AppHandle, agent: Saved) {
     let local = app.state::<Local>();
     let note = |problem: Option<String>| {
+        let problem = problem.map(|text| sentence(&text));
         let mut inner = local.state();
         let before = match problem.clone() {
             Some(problem) => inner.problems.insert(agent.id.clone(), problem),
@@ -361,6 +362,13 @@ mod tests {
         assert!(!plain("claude -p\n\nProgram: safe"));
         assert!(!plain("run \u{202e}exe.txt"));
         assert!(!plain(&"a".repeat(301)));
+    }
+
+    #[test]
+    fn problems_read_as_sentences() {
+        assert_eq!(sentence("couldn't start codex"), "Couldn't start codex");
+        assert_eq!(sentence("élan"), "Élan");
+        assert_eq!(sentence(""), "");
     }
 
     #[test]

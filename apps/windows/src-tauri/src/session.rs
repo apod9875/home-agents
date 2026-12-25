@@ -25,8 +25,14 @@ pub struct Failure {
 
 impl Failure {
     pub fn new(code: &str, message: impl Into<String>) -> Self {
-        Self { code: code.into(), message: message.into() }
+        Self { code: code.into(), message: sentence(&message.into()) }
     }
+}
+
+/// Errors from programs and libraries start in lower case, but the app shows them on their own.
+pub fn sentence(text: &str) -> String {
+    let mut letters = text.chars();
+    letters.next().map_or_else(String::new, |first| first.to_uppercase().chain(letters).collect())
 }
 
 impl From<ha_client::Error> for Failure {

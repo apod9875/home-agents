@@ -74,6 +74,11 @@ try {
   await app.picture("first");
   step("opens without a sign-in");
 
+  await app.click("//summary[text()='Or run one on this computer']");
+  await app.find("//option[starts-with(., 'Claude Code')]");
+  await app.picture("local");
+  step("knows the programs that can run on this computer");
+
   const agent = await StageAgent.connect(await app.read("//blockquote"), "Builder", "claude_code", "Writes and tests code");
   await app.click("//button[contains(., 'Message Builder')]");
   step("an agent connects with the copied message");

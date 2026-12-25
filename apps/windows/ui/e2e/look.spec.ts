@@ -1,8 +1,9 @@
 // Pictures of the main screens with example content, for reviewing the design.
 // Run with: LOOK=1 npx playwright test look
 
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
 import { deflateSync, crc32 } from "node:zlib";
+import { picture } from "./picture";
 import { call, connect, group, owner } from "./stage";
 
 test.skip(!process.env.LOOK, "only when asked for");
@@ -59,13 +60,7 @@ for (const { name, scheme, width, height } of VIEWS) {
     test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme: scheme });
     await page.setViewportSize({ width, height });
-    // Every picture shows a settled screen: nothing loading and nothing moving.
-    const shot = async (screen: string) => {
-      await expect(page.getByRole("status", { name: "Loading" })).toHaveCount(0);
-      await page.waitForTimeout(100);
-      await page.evaluate(() => Promise.all(document.getAnimations().map(({ finished }) => finished)));
-      await page.screenshot({ path: `../../../.impeccable/review/windows-${name}-${screen}.png` });
-    };
+    const shot = (screen: string) => picture(page, `${name}-${screen}`);
     await page.goto("/");
     if (name === "rtl") await page.evaluate(() => { document.documentElement.dir = "rtl"; });
     const token = await owner(page);

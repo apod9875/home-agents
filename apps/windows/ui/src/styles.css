@@ -362,7 +362,8 @@ form:not(.inline) > .button { align-self: flex-start; }
 .page > * + * { margin-top: 20px; }
 .page > header { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .page > header h1 { flex: 1; }
-.page.centered { display: grid; place-content: center; justify-items: center; }
+/* Safe: content taller than the window starts at the top, where it can be scrolled to. */
+.page.centered { display: grid; place-content: safe center; justify-items: center; }
 .page section { display: grid; gap: 10px; }
 .page section > .button { justify-self: start; }
 .cards { display: grid; gap: 8px; }
@@ -380,7 +381,7 @@ button.card:hover { background: var(--bubble-hover); }
 .empty p:not(.problem) { color: var(--ink-soft); }
 .panel { display: grid; gap: 14px; justify-items: start; width: min(500px, 100%); padding: 26px; }
 .panel form { width: 100%; }
-.cannot-open { display: grid; place-items: center; height: 100%; padding: 20px; }
+.cannot-open { display: grid; place-items: safe center; height: 100%; padding: 20px; overflow: auto; }
 .arrived li { display: flex; align-items: center; gap: 9px; min-height: 40px; }
 .loading { display: grid; gap: 10px; padding: 10px; width: 100%; }
 .loading span { height: 34px; border-radius: 10px; background: var(--hover); animation: breathe 1.4s ease-in-out infinite alternate; }
