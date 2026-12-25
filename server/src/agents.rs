@@ -13,7 +13,7 @@ use sqlx::SqliteConnection;
 use crate::{
     AppState,
     auth::Principal,
-    clean_name, clean_text,
+    chats, clean_name, clean_text,
     error::{ApiError, ApiResult, Body},
     new_id, now_ms, secret,
 };
@@ -73,8 +73,7 @@ pub async fn new_pairing_code(
         .bind(AGENTS_PER_CODE)
         .execute(&state.db)
         .await?;
-    let message =
-        format!("Set up Home Agents with code {code}. Instructions: {}/install.md", state.public_url);
+    let message = format!("Set up Home Agents with code {code}. Instructions: {}/install.md", state.public_url);
     Ok((StatusCode::CREATED, Json(PairingCode { code, expires_at, max_agents: AGENTS_PER_CODE, message })))
 }
 
@@ -90,7 +89,7 @@ pub async fn pair(
     let code_hash = secret::hash(&secret::normalize_code(&input.code));
     let now = now_ms();
 
-    let mut tx = state.db.begin().await?;
+    let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
     // One statement checks and counts the use, so the limit holds under concurrency.
     let account_id: Option<String> = sqlx::query_scalar(
         "UPDATE pairing_codes SET uses = uses + 1 \
@@ -213,11 +212,16 @@ pub async fn disconnect(
             .execute(&state.db)
             .await?
             .rows_affected();
-    if updated == 0 { Err(ApiError::not_found("Agent")) } else { Ok(StatusCode::NO_CONTENT) }
+    if updated == 0 {
+        return Err(ApiError::not_found("Agent"));
+    }
+    state.bus.revoked(&id);
+    Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn remove(State(state): State<AppState>, who: Principal, Path(id): Path<String>) -> ApiResult<StatusCode> {
     let account_id = who.account_with("agents:write")?;
+    let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
     let updated = sqlx::query(
         "UPDATE agents SET token_hash = NULL, removed_at = ? \
          WHERE id = ? AND account_id = ? AND removed_at IS NULL",
@@ -225,8 +229,14 @@ pub async fn remove(State(state): State<AppState>, who: Principal, Path(id): Pat
     .bind(now_ms())
     .bind(&id)
     .bind(account_id)
-    .execute(&state.db)
+    .execute(&mut *tx)
     .await?
     .rows_affected();
-    if updated == 0 { Err(ApiError::not_found("Agent")) } else { Ok(StatusCode::NO_CONTENT) }
+    if updated == 0 {
+        return Err(ApiError::not_found("Agent"));
+    }
+    chats::leave_all_groups(&mut tx, &id).await?;
+    tx.commit().await?;
+    state.bus.revoked(&id);
+    Ok(StatusCode::NO_CONTENT)
 }

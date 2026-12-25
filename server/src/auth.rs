@@ -3,6 +3,8 @@ use axum::{
     http::{header::AUTHORIZATION, request::Parts},
 };
 
+use ha_protocol::{MemberRef, MemberType};
+
 use crate::{
     AppState,
     error::{ApiError, ApiResult},
@@ -37,6 +39,14 @@ impl Principal {
             Self::Agent { .. } => Err(ApiError::forbidden("Agents can't do this.")),
         }
     }
+
+    /// Who this is inside chats: the person, or the agent itself.
+    pub fn member(&self, scope: &str) -> ApiResult<MemberRef> {
+        match self {
+            Self::Agent { agent_id } => Ok(MemberRef { kind: MemberType::Agent, id: agent_id.clone() }),
+            _ => Ok(MemberRef { kind: MemberType::Person, id: self.account_with(scope)?.to_owned() }),
+        }
+    }
 }
 
 fn is_stale(last: Option<i64>, now: i64) -> bool {
@@ -55,55 +65,60 @@ impl FromRequestParts<AppState> for Principal {
             .map(str::trim)
             .ok_or_else(ApiError::unauthorized)?;
         let hash = secret::hash(token);
-        let now = now_ms();
+        let who = identify(state, token, &hash).await?;
+        state.request_limit.check(&hash)?;
+        Ok(who)
+    }
+}
 
-        if token.starts_with(secret::DEVICE) {
-            let (id, account_id, seen): (String, String, Option<i64>) =
-                sqlx::query_as("SELECT id, account_id, last_seen_at FROM devices WHERE token_hash = ?")
-                    .bind(&hash)
-                    .fetch_optional(&state.db)
-                    .await?
-                    .ok_or_else(ApiError::unauthorized)?;
-            if is_stale(seen, now) {
-                sqlx::query("UPDATE devices SET last_seen_at = ? WHERE id = ?")
-                    .bind(now)
-                    .bind(&id)
-                    .execute(&state.db)
-                    .await?;
-            }
-            Ok(Self::Device { account_id, device_id: id })
-        } else if token.starts_with(secret::AGENT) {
-            let (id, seen): (String, Option<i64>) =
-                sqlx::query_as("SELECT id, last_seen_at FROM agents WHERE token_hash = ? AND removed_at IS NULL")
-                    .bind(&hash)
-                    .fetch_optional(&state.db)
-                    .await?
-                    .ok_or_else(ApiError::unauthorized)?;
-            if is_stale(seen, now) {
-                sqlx::query("UPDATE agents SET last_seen_at = ? WHERE id = ?")
-                    .bind(now)
-                    .bind(&id)
-                    .execute(&state.db)
-                    .await?;
-            }
-            Ok(Self::Agent { agent_id: id })
-        } else if token.starts_with(secret::API_KEY) {
-            let (id, account_id, scopes, used): (String, String, String, Option<i64>) =
-                sqlx::query_as("SELECT id, account_id, scopes, last_used_at FROM api_keys WHERE key_hash = ?")
-                    .bind(&hash)
-                    .fetch_optional(&state.db)
-                    .await?
-                    .ok_or_else(ApiError::unauthorized)?;
-            if is_stale(used, now) {
-                sqlx::query("UPDATE api_keys SET last_used_at = ? WHERE id = ?")
-                    .bind(now)
-                    .bind(&id)
-                    .execute(&state.db)
-                    .await?;
-            }
-            Ok(Self::Key { account_id, scopes: scopes.split(' ').map(str::to_owned).collect() })
-        } else {
-            Err(ApiError::unauthorized())
+async fn identify(state: &AppState, token: &str, hash: &str) -> ApiResult<Principal> {
+    let now = now_ms();
+    if token.starts_with(secret::DEVICE) {
+        let (id, account_id, seen): (String, String, Option<i64>) =
+            sqlx::query_as("SELECT id, account_id, last_seen_at FROM devices WHERE token_hash = ?")
+                .bind(hash)
+                .fetch_optional(&state.db)
+                .await?
+                .ok_or_else(ApiError::unauthorized)?;
+        if is_stale(seen, now) {
+            sqlx::query("UPDATE devices SET last_seen_at = ? WHERE id = ?")
+                .bind(now)
+                .bind(&id)
+                .execute(&state.db)
+                .await?;
         }
+        Ok(Principal::Device { account_id, device_id: id })
+    } else if token.starts_with(secret::AGENT) {
+        let (id, seen): (String, Option<i64>) =
+            sqlx::query_as("SELECT id, last_seen_at FROM agents WHERE token_hash = ? AND removed_at IS NULL")
+                .bind(hash)
+                .fetch_optional(&state.db)
+                .await?
+                .ok_or_else(ApiError::unauthorized)?;
+        if is_stale(seen, now) {
+            sqlx::query("UPDATE agents SET last_seen_at = ? WHERE id = ?")
+                .bind(now)
+                .bind(&id)
+                .execute(&state.db)
+                .await?;
+        }
+        Ok(Principal::Agent { agent_id: id })
+    } else if token.starts_with(secret::API_KEY) {
+        let (id, account_id, scopes, used): (String, String, String, Option<i64>) =
+            sqlx::query_as("SELECT id, account_id, scopes, last_used_at FROM api_keys WHERE key_hash = ?")
+                .bind(hash)
+                .fetch_optional(&state.db)
+                .await?
+                .ok_or_else(ApiError::unauthorized)?;
+        if is_stale(used, now) {
+            sqlx::query("UPDATE api_keys SET last_used_at = ? WHERE id = ?")
+                .bind(now)
+                .bind(&id)
+                .execute(&state.db)
+                .await?;
+        }
+        Ok(Principal::Key { account_id, scopes: scopes.split(' ').map(str::to_owned).collect() })
+    } else {
+        Err(ApiError::unauthorized())
     }
 }

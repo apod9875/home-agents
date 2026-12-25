@@ -59,7 +59,7 @@ pub async fn create(
     let name = clean_name(input.name.as_deref().unwrap_or(DEFAULT_NAME))?;
     state.account_limit.check(&peer.ip().to_string())?;
     let id = new_id();
-    let mut tx = state.db.begin().await?;
+    let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
     sqlx::query("INSERT INTO accounts (id, name, created_at) VALUES (?, ?, ?)")
         .bind(&id)
         .bind(&name)
@@ -77,7 +77,7 @@ pub async fn recover(
     Body(input): Body<RecoverAccount>,
 ) -> ApiResult<(StatusCode, Json<Session>)> {
     state.code_limit.check(&peer.ip().to_string())?;
-    let mut tx = state.db.begin().await?;
+    let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
     let account_id: String = sqlx::query_scalar("SELECT id FROM accounts WHERE recovery_hash = ?")
         .bind(secret::hash(input.recovery_key.trim()))
         .fetch_optional(&mut *tx)
@@ -167,7 +167,7 @@ pub async fn link_device(
 ) -> ApiResult<(StatusCode, Json<Session>)> {
     state.code_limit.check(&peer.ip().to_string())?;
     let now = now_ms();
-    let mut tx = state.db.begin().await?;
+    let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
     // One statement claims the code, so two devices can't both use it.
     let account_id: String = sqlx::query_scalar(
         "UPDATE link_codes SET used_at = ? WHERE code_hash = ? AND used_at IS NULL AND expires_at > ? \
@@ -202,6 +202,7 @@ pub async fn remove_device(
     .await?
     .rows_affected();
     if removed == 1 {
+        state.bus.revoked(&id);
         return Ok(StatusCode::NO_CONTENT);
     }
     let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM devices WHERE id = ? AND account_id = ?)")

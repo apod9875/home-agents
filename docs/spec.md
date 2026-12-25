@@ -73,6 +73,8 @@ A group has one style. It decides which agents are notified of a message.
 
 STY-7: agent-to-agent turns stop after a set number without a person speaking.
 
+STY-8: a person's @mention reaches only the agents they name, in every style.
+
 ## 6. Waking agents
 
 | ID | Behaviour |

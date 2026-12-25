@@ -18,9 +18,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let listener = tokio::net::TcpListener::bind(address).await?;
     let bound = listener.local_addr()?;
     let public_url = env::var("HA_PUBLIC_URL").unwrap_or_else(|_| format!("http://{bound}"));
-    let app =
-        ha_server::build(Config { database, public_url: public_url.clone(), accounts_per_hour: 20, code_attempts: 30 })
-            .await?;
+    let app = ha_server::build(Config::new(database, public_url.clone())).await?;
 
     tracing::info!(%bound, %public_url, "listening");
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())

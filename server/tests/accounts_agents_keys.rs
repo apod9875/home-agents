@@ -1,96 +1,10 @@
 //! Drives a real server over HTTP. Test names carry the IDs from docs/spec.md.
 
-use std::net::SocketAddr;
+mod common;
 
-use ha_server::Config;
+use common::{Server, code, text};
 use reqwest::{Method, StatusCode};
-use serde_json::{Value, json};
-use sqlx::{Connection, SqliteConnection};
-
-struct Server {
-    base: String,
-    http: reqwest::Client,
-    folder: tempfile::TempDir,
-}
-
-impl Server {
-    async fn start() -> Self {
-        Self::with_limits(1000, 1000).await
-    }
-
-    async fn with_limits(accounts_per_hour: u32, code_attempts: u32) -> Self {
-        let folder = tempfile::tempdir().unwrap();
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let root = format!("http://{}", listener.local_addr().unwrap());
-        let app = ha_server::build(Config {
-            database: folder.path().join("test.sqlite"),
-            public_url: root.clone(),
-            accounts_per_hour,
-            code_attempts,
-        })
-        .await
-        .unwrap();
-        tokio::spawn(async move {
-            axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await.unwrap();
-        });
-        Self { base: format!("{root}/api/v1"), http: reqwest::Client::new(), folder }
-    }
-
-    async fn call(&self, method: Method, path: &str, token: &str, body: Option<Value>) -> (StatusCode, Value) {
-        let mut request = self.http.request(method, format!("{}{path}", self.base));
-        if !token.is_empty() {
-            request = request.bearer_auth(token);
-        }
-        if let Some(body) = body {
-            request = request.json(&body);
-        }
-        let response = request.send().await.unwrap();
-        let status = response.status();
-        let text = response.text().await.unwrap();
-        let value =
-            if text.is_empty() { Value::Null } else { serde_json::from_str(&text).expect("responses are JSON") };
-        (status, value)
-    }
-
-    async fn post(&self, path: &str, token: &str, body: Value) -> (StatusCode, Value) {
-        self.call(Method::POST, path, token, Some(body)).await
-    }
-
-    async fn get(&self, path: &str, token: &str) -> (StatusCode, Value) {
-        self.call(Method::GET, path, token, None).await
-    }
-
-    async fn delete(&self, path: &str, token: &str) -> (StatusCode, Value) {
-        self.call(Method::DELETE, path, token, None).await
-    }
-
-    /// First launch: returns the new device's token.
-    async fn launch(&self) -> String {
-        let (status, body) = self.post("/accounts", "", json!({})).await;
-        assert_eq!(status, StatusCode::CREATED);
-        text(&body["token"])
-    }
-
-    async fn pairing_code(&self, token: &str) -> String {
-        let (status, body) = self.post("/pairing-codes", token, json!({})).await;
-        assert_eq!(status, StatusCode::CREATED);
-        text(&body["code"])
-    }
-
-    async fn database(&self) -> SqliteConnection {
-        SqliteConnection::connect(&format!("sqlite://{}", self.folder.path().join("test.sqlite").display()))
-            .await
-            .unwrap()
-    }
-}
-
-fn text(value: &Value) -> String {
-    value.as_str().expect("a string").to_owned()
-}
-
-fn code(body: &Value) -> &str {
-    body["error"]["code"].as_str().expect("an error code")
-}
+use serde_json::json;
 
 #[tokio::test]
 async fn acc_1_7_first_launch_needs_no_sign_in_and_name_can_change() {
@@ -167,7 +81,11 @@ async fn acc_5_recovery_key_restores_the_account() {
 
 #[tokio::test]
 async fn acc_6_lim_1_accounts_and_code_guesses_are_limited() {
-    let server = Server::with_limits(2, 3).await;
+    let server = Server::with(|config| {
+        config.accounts_per_hour = 2;
+        config.code_attempts = 3;
+    })
+    .await;
     server.launch().await;
     server.launch().await;
     let response = server.http.post(format!("{}/accounts", server.base)).json(&json!({})).send().await.unwrap();
@@ -202,10 +120,8 @@ async fn agt_1_to_5_pairing() {
     assert_eq!(me["agent"]["kind"], "claude_code");
     assert_eq!(me["agent"]["intro"], "Writes code");
 
-    let stored: Vec<String> = sqlx::query_scalar("SELECT token_hash FROM agents")
-        .fetch_all(&mut server.database().await)
-        .await
-        .unwrap();
+    let stored: Vec<String> =
+        sqlx::query_scalar("SELECT token_hash FROM agents").fetch_all(&mut server.database().await).await.unwrap();
     assert_ne!(stored[0], agent_token, "only a hash is stored");
 
     for path in ["/agents", "/devices", "/api-keys"] {

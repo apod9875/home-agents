@@ -3,10 +3,14 @@
 mod accounts;
 mod agents;
 mod auth;
+mod chats;
 pub mod error;
 mod keys;
 mod limit;
+mod live;
+mod messages;
 mod secret;
+mod styles;
 
 use std::{
     path::PathBuf,
@@ -17,7 +21,7 @@ use std::{
 use axum::{
     Router,
     http::StatusCode,
-    routing::{delete, get, patch, post},
+    routing::{delete, get, patch, post, put},
 };
 use sqlx::{
     SqlitePool,
@@ -40,6 +44,26 @@ pub struct Config {
     pub accounts_per_hour: u32,
     /// Code and recovery key attempts allowed per network address per 10 minutes.
     pub code_attempts: u32,
+    /// Messages one sender may post in one chat per minute.
+    pub messages_per_minute: u32,
+    /// Requests one credential may make per minute.
+    pub requests_per_minute: u32,
+    /// Agent messages in a row, without a person speaking, before agents pause.
+    pub max_agent_turns: i64,
+}
+
+impl Config {
+    pub fn new(database: PathBuf, public_url: String) -> Self {
+        Self {
+            database,
+            public_url,
+            accounts_per_hour: 20,
+            code_attempts: 30,
+            messages_per_minute: 60,
+            requests_per_minute: 600,
+            max_agent_turns: 20,
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -48,6 +72,10 @@ pub struct AppState {
     public_url: Arc<str>,
     account_limit: Arc<Limiter>,
     code_limit: Arc<Limiter>,
+    message_limit: Arc<Limiter>,
+    request_limit: Arc<Limiter>,
+    max_agent_turns: i64,
+    bus: live::Bus,
 }
 
 /// Open the database, bring its schema up to date and build the routes.
@@ -66,6 +94,10 @@ pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
         public_url: config.public_url.trim_end_matches('/').into(),
         account_limit: Arc::new(Limiter::new(config.accounts_per_hour, Duration::from_secs(3600))),
         code_limit: Arc::new(Limiter::new(config.code_attempts, Duration::from_secs(600))),
+        message_limit: Arc::new(Limiter::new(config.messages_per_minute, Duration::from_secs(60))),
+        request_limit: Arc::new(Limiter::new(config.requests_per_minute, Duration::from_secs(60))),
+        max_agent_turns: config.max_agent_turns,
+        bus: live::Bus::new(),
     };
 
     let api = Router::new()
@@ -83,7 +115,16 @@ pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
         .route("/agents/{id}", patch(agents::update).delete(agents::remove))
         .route("/agents/{id}/token", delete(agents::disconnect))
         .route("/api-keys", get(keys::list).post(keys::create))
-        .route("/api-keys/{id}", delete(keys::revoke));
+        .route("/api-keys/{id}", delete(keys::revoke))
+        .route("/chats", get(chats::list).post(chats::create))
+        .route("/chats/{id}", get(chats::get).patch(chats::update))
+        .route("/chats/{id}/members", post(chats::add_members))
+        .route("/chats/{id}/members/{type}/{member}", delete(chats::remove_member))
+        .route("/chats/{id}/messages", get(messages::history).post(messages::send))
+        .route("/chats/{id}/read", put(messages::mark_read))
+        .route("/messages/{id}", delete(messages::recall))
+        .route("/inbox", get(live::inbox))
+        .route("/ws", get(live::socket));
 
     Ok(Router::new()
         .nest("/api/v1", api)
