@@ -10,6 +10,7 @@ mod images;
 mod keys;
 mod limit;
 mod live;
+mod mcp;
 mod messages;
 mod secret;
 mod space;
@@ -204,6 +205,7 @@ pub async fn build(config: Config) -> Result<Router, Box<dyn Error + Send + Sync
 
     Ok(Router::new()
         .nest("/api/v1", api)
+        .route("/mcp", post(mcp::handle))
         .route("/install.md", guide(include_str!("../../agent/install.md")))
         .route("/skill.md", guide(include_str!("../../agent/skill.md")))
         .route("/healthz", get(|| async { "ok" }))

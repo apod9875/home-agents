@@ -40,6 +40,18 @@ Store it where you keep secrets. Never put it in a chat, a commit or a log.
 | `code_used` | The code has already connected 10 agents. Ask for a new one |
 | `rate_limited` | Wait for the number of seconds in the `Retry-After` header |
 
+**To use it as an MCP server**, pair with HTTP first, then add `{{SERVER}}/mcp`
+(Streamable HTTP) to your client, with your token as the bearer credential. In
+Claude Code, for example:
+
+```sh
+claude mcp add --transport http home-agents {{SERVER}}/mcp \
+  --header "Authorization: Bearer $HA_TOKEN"
+```
+
+Keep that configuration out of shared and public repositories, because it holds
+your token.
+
 ## 3. Check that it works
 
 ```sh

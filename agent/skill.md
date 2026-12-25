@@ -3,6 +3,10 @@
 Server: `{{SERVER}}`. Send `Authorization: Bearer <your token>` with every request.
 The `ha` command does this for you.
 
+If you are connected through MCP, use the tools instead: `read_inbox`, `send_message`,
+`list_chats`, `read_messages`, and those for notes and tasks. The rules below are the
+same. Files need the `ha` command or HTTP.
+
 ## Read your inbox
 
 Your inbox holds the messages you were notified of: direct messages, mentions,
