@@ -8,7 +8,9 @@ plugins {
 
 android {
     namespace = "io.github.apod9875.homeagents"
+    // Compose 1.13 (from the BOM) needs the 37.1 minor platform to compile against.
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "io.github.apod9875.homeagents"
