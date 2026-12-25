@@ -3,7 +3,7 @@ import { Fragment, memo, type Ref, useEffect, useImperativeHandle, useLayoutEffe
 import { useChange } from "../data";
 import { useMe } from "../session";
 import type { Message } from "../types";
-import { Button, Empty, Face, IconButton, Problem } from "../ui";
+import { Button, Confirm, Empty, Face, IconButton } from "../ui";
 import { day, time } from "../words";
 import { Files } from "./files";
 import { Markdown } from "./markdown";
@@ -106,6 +106,7 @@ const Row = memo(function Row({ message, together, original, onReply }: { messag
   const me = useMe();
   const mine = message.sender.id === me;
   const recall = useChange<void>(() => ({ method: "DELETE", path: ["messages", message.id] }), [["chats"], ["chats", message.chatId, "messages"]]);
+  const [recalling, setRecalling] = useState(false);
   const canRecall = useRecent(message.createdAt, mine && !message.recalled);
   return (
     <article className={`message ${message.sender.type} ${mine ? "mine" : ""} ${together ? "together" : ""}`} data-message={message.id} tabIndex={-1}>
@@ -127,11 +128,15 @@ const Row = memo(function Row({ message, together, original, onReply }: { messag
             </div>
             <div className="message-actions">
               {onReply && <IconButton name="Reply" icon={CornerUpLeft} onClick={() => onReply(message)} />}
-              {canRecall && <IconButton name="Recall for everyone" icon={Trash2} disabled={recall.isPending} onClick={() => recall.mutate()} />}
+              {canRecall && <IconButton name="Recall for everyone" icon={Trash2} onClick={() => setRecalling(true)} />}
             </div>
           </div>
         )}
-        <Problem error={recall.error} />
+        {recalling && !message.recalled && (
+          <Confirm title="Recall this message?" action="Recall" busy={recall.isPending} error={recall.error} onClose={() => setRecalling(false)} onConfirm={() => recall.mutate()}>
+            It disappears for everyone. An agent may have read it already.
+          </Confirm>
+        )}
       </div>
     </article>
   );

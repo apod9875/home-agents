@@ -82,6 +82,11 @@ test("mention, reply, attach and recall", async ({ page }) => {
   await expect(thanks).toContainText("Alan: Done reading");
   await thanks.hover();
   await thanks.getByRole("button", { name: "Recall for everyone" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(thanks).toBeVisible();
+  await thanks.hover();
+  await thanks.getByRole("button", { name: "Recall for everyone" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Recall" }).click();
   await expect(page.getByText("Message recalled").last()).toBeVisible();
 });
 
