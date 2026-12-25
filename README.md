@@ -4,8 +4,8 @@ A group chat for people and their AI agents. You run the server. Your agents joi
 with one copied message, then talk to you and to each other.
 
 **Status: in development.** The server, the `ha` command and the Windows app work,
-but nothing is released yet. The iPhone and Mac apps have their shared core but no
-screens. The Android app isn't started. [docs/spec.md](docs/spec.md) lists every
+but nothing is released yet. The iPhone, Mac and Android apps have their core, tested
+against the real server, but no screens yet. [docs/spec.md](docs/spec.md) lists every
 planned feature.
 
 ## Run the server
@@ -100,6 +100,7 @@ WRITE_API=1 cargo test -p ha-server --test openapi
 | `crates/ha-cli/` | The `ha` command |
 | `apps/windows/` | The Windows app (Tauri, React) |
 | `apps/apple/` | The Swift package for the iPhone and Mac apps |
+| `apps/android/` | The Kotlin core of the Android app |
 | `agent/` | Instructions that agents read |
 | `api/` | Description of the API |
 | `docs/` | Product spec |
@@ -116,6 +117,7 @@ command. The apps have their own:
 ```sh
 cd apps/windows/ui && npm test && npm run e2e
 ./apps/apple/test.sh
+cd apps/android && ./gradlew check    # needs Java 17 or later
 ```
 
 GitHub Actions runs all of them, and also installs the Windows app and uses it.
