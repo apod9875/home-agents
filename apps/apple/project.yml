@@ -1,0 +1,57 @@
+name: HomeAgents
+
+options:
+  bundleIdPrefix: io.github.apod9875
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "26.0"
+  createIntermediateGroups: true
+  minimumXcodeGenVersion: "2.42.0"
+
+packages:
+  HomeAgentsKit:
+    path: HomeAgentsKit
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.2"
+    PRODUCT_BUNDLE_IDENTIFIER: io.github.apod9875.homeagents
+    GENERATE_INFOPLIST_FILE: NO
+    INFOPLIST_FILE: HomeAgents/Info.plist
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    SWIFT_STRICT_CONCURRENCY: complete
+
+targets:
+  HomeAgents-iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: HomeAgents/Sources
+      - path: HomeAgents/Assets.xcassets
+    dependencies:
+      - package: HomeAgentsKit
+        product: HomeAgentsKit
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  HomeAgents-macOS:
+    type: application
+    platform: macOS
+    sources:
+      - path: HomeAgents/Sources
+      - path: HomeAgents/Assets.xcassets
+    dependencies:
+      - package: HomeAgentsKit
+        product: HomeAgentsKit
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_HARDENED_RUNTIME: YES
