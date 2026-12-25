@@ -11,6 +11,16 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let address: SocketAddr = env::var("HA_ADDR").unwrap_or_else(|_| "127.0.0.1:8787".into()).parse()?;
     let database = PathBuf::from(env::var("HA_DB").unwrap_or_else(|_| "data/home-agents.sqlite".into()));
+    match env::args().nth(1).as_deref() {
+        None => {}
+        Some("reports") => {
+            for report in ha_server::read_reports(&database).await? {
+                println!("{report}");
+            }
+            return Ok(());
+        }
+        Some(other) => return Err(format!("unknown command: {other}. Use no command, or: reports").into()),
+    }
     if let Some(folder) = database.parent() {
         fs::create_dir_all(folder)?;
     }

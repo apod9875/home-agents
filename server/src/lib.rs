@@ -5,11 +5,13 @@ mod agents;
 mod auth;
 mod chats;
 pub mod error;
+mod friends;
 mod keys;
 mod limit;
 mod live;
 mod messages;
 mod secret;
+mod space;
 mod styles;
 
 use std::{
@@ -27,6 +29,8 @@ use sqlx::{
     SqlitePool,
     sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
 };
+
+pub use friends::read_reports;
 
 use crate::{
     error::{ApiError, ApiResult},
@@ -123,6 +127,21 @@ pub async fn build(config: Config) -> Result<Router, sqlx::Error> {
         .route("/chats/{id}/messages", get(messages::history).post(messages::send))
         .route("/chats/{id}/read", put(messages::mark_read))
         .route("/messages/{id}", delete(messages::recall))
+        .route("/chats/{id}/notes", get(space::list_notes).post(space::create_note))
+        .route("/chats/{id}/notes/{note}", patch(space::update_note).delete(space::delete_note))
+        .route("/chats/{id}/tasks", get(space::list_tasks).post(space::create_task))
+        .route("/chats/{id}/tasks/{task}", patch(space::update_task).delete(space::delete_task))
+        .route("/friends", get(friends::list))
+        .route("/friends/{id}", delete(friends::remove))
+        .route("/friend-requests", get(friends::list_requests).post(friends::send_request))
+        .route("/friend-requests/{id}", delete(friends::delete_request))
+        .route("/friend-requests/{id}/accept", post(friends::accept_request))
+        .route("/invites", get(friends::list_invites).post(friends::create_invite))
+        .route("/invites/accept", post(friends::accept_invite))
+        .route("/invites/{id}", delete(friends::delete_invite))
+        .route("/blocks", get(friends::list_blocks).post(friends::block))
+        .route("/blocks/{type}/{id}", delete(friends::unblock))
+        .route("/reports", post(friends::report))
         .route("/inbox", get(live::inbox))
         .route("/ws", get(live::socket));
 

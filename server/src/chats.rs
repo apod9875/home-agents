@@ -13,7 +13,7 @@ use crate::{
     auth::Principal,
     clean_name, clean_text,
     error::{ApiError, ApiResult, Body},
-    messages, new_id, now_ms, styles,
+    friends, messages, new_id, now_ms, styles,
 };
 
 const GROUP_MAX: usize = 50;
@@ -67,18 +67,27 @@ pub async fn require_access(db: &mut SqliteConnection, chat_id: &str, who: &Memb
     if allowed { Ok(()) } else { Err(ApiError::not_found("Chat")) }
 }
 
-/// Changing a group is for the person who made it.
-async fn require_group_owner(db: &mut SqliteConnection, chat_id: &str, who: &MemberRef) -> ApiResult<Style> {
+/// The owner of a group this person belongs to.
+async fn group_owner(db: &mut SqliteConnection, chat_id: &str, who: &MemberRef) -> ApiResult<String> {
     require_access(&mut *db, chat_id, who).await?;
-    let (kind, owner, style): (String, String, String) =
-        sqlx::query_as("SELECT kind, owner_id, style FROM chats WHERE id = ?").bind(chat_id).fetch_one(db).await?;
+    let (kind, owner): (String, String) =
+        sqlx::query_as("SELECT kind, owner_id FROM chats WHERE id = ?").bind(chat_id).fetch_one(db).await?;
     if kind != "group" {
         return Err(ApiError::bad_request("A direct chat can't be changed."));
     }
-    if who.kind != MemberType::Person || owner != who.id {
-        return Err(ApiError::forbidden("Only the group's owner can change it."));
+    if who.kind != MemberType::Person {
+        return Err(ApiError::forbidden("Only people can change a group."));
     }
-    parse_style(&style)
+    Ok(owner)
+}
+
+/// The name and work style are for the person who made the group.
+async fn require_group_owner(db: &mut SqliteConnection, chat_id: &str, who: &MemberRef) -> ApiResult<()> {
+    if group_owner(db, chat_id, who).await? == who.id {
+        Ok(())
+    } else {
+        Err(ApiError::forbidden("Only the group's owner can change it."))
+    }
 }
 
 pub async fn members(db: &mut SqliteConnection, chat_id: &str) -> ApiResult<Vec<Member>> {
@@ -137,22 +146,54 @@ pub fn chat_kind(stored: &str) -> ChatKind {
     if stored == "group" { ChatKind::Group } else { ChatKind::Direct }
 }
 
-/// Each member must be an active agent of this account.
-async fn require_own_agents(db: &mut SqliteConnection, account_id: &str, wanted: &[MemberRef]) -> ApiResult<()> {
+/// The account an active agent belongs to.
+async fn agent_owner(db: &mut SqliteConnection, agent_id: &str) -> ApiResult<Option<String>> {
+    Ok(sqlx::query_scalar("SELECT account_id FROM agents WHERE id = ? AND removed_at IS NULL")
+        .bind(agent_id)
+        .fetch_optional(db)
+        .await?)
+}
+
+/// A person can bring in their own agents, their friends, and the agents of a
+/// friend who is in the group too, so owners always see what their agents see.
+async fn check_wanted(
+    db: &mut SqliteConnection,
+    account_id: &str,
+    wanted: &[MemberRef],
+    people: &[String],
+) -> ApiResult<()> {
     for member in wanted {
-        let own: bool = member.kind == MemberType::Agent
-            && sqlx::query_scalar(
-                "SELECT EXISTS(SELECT 1 FROM agents WHERE id = ? AND account_id = ? AND removed_at IS NULL)",
-            )
-            .bind(&member.id)
-            .bind(account_id)
-            .fetch_one(&mut *db)
-            .await?;
-        if !own {
-            return Err(ApiError::not_found("Agent"));
+        let allowed = match member.kind {
+            MemberType::Person => friends::are_friends(&mut *db, account_id, &member.id).await?,
+            MemberType::Agent => match agent_owner(&mut *db, &member.id).await? {
+                Some(owner) if owner == account_id => true,
+                Some(owner) => {
+                    people.contains(&owner)
+                        && friends::are_friends(&mut *db, account_id, &owner).await?
+                        && !is_blocked(&mut *db, account_id, &member.id).await?
+                }
+                None => false,
+            },
+        };
+        if !allowed {
+            return Err(ApiError::not_found(if member.kind == MemberType::Agent { "Agent" } else { "Friend" }));
         }
     }
     Ok(())
+}
+
+async fn is_blocked(db: &mut SqliteConnection, account_id: &str, agent_id: &str) -> ApiResult<bool> {
+    Ok(sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM blocks WHERE account_id = ? AND target_type = 'agent' AND target_id = ?)",
+    )
+    .bind(account_id)
+    .bind(agent_id)
+    .fetch_one(db)
+    .await?)
+}
+
+fn people_in<'a>(members: impl IntoIterator<Item = &'a MemberRef>) -> Vec<String> {
+    members.into_iter().filter(|m| m.kind == MemberType::Person).map(|m| m.id.clone()).collect()
 }
 
 async fn add_member(db: &mut SqliteConnection, chat_id: &str, member: &MemberRef) -> ApiResult<()> {
@@ -189,18 +230,22 @@ pub async fn create(
 
     let (kind, name, direct_key, everyone) = match input.kind {
         ChatKind::Direct => {
-            let owner = MemberRef { kind: MemberType::Person, id: account_id.clone() };
-            let strangers: Vec<MemberRef> = others.iter().filter(|m| **m != owner).cloned().collect();
-            require_own_agents(&mut tx, &account_id, &strangers).await?;
             let mut pair = others;
-            // One other member means a chat with me. Two means a chat I watch.
+            let has_person = pair.iter().any(|m| m.kind == MemberType::Person);
+            match (me.kind, pair.len()) {
+                // An agent can write to its owner, or to another agent of the same owner.
+                (MemberType::Agent, 1) if has_person => {
+                    if pair[0].id != account_id {
+                        return Err(ApiError::not_found("Person"));
+                    }
+                }
+                (_, 1) => check_wanted(&mut tx, &account_id, &pair, &[]).await?,
+                // A chat between two of my agents, which I watch.
+                (MemberType::Person, 2) if !has_person => check_wanted(&mut tx, &account_id, &pair, &[]).await?,
+                _ => return Err(ApiError::bad_request("A direct chat has two members.")),
+            }
             if pair.len() == 1 {
                 pair.push(me.clone());
-            } else if me.kind == MemberType::Agent {
-                return Err(ApiError::bad_request("Name exactly one member for a direct chat."));
-            }
-            if pair.len() != 2 {
-                return Err(ApiError::bad_request("A direct chat has two members."));
             }
             pair.sort();
             let key = pair.iter().map(|m| format!("{}:{}", m.kind.as_str(), m.id)).collect::<Vec<_>>().join("|");
@@ -218,7 +263,7 @@ pub async fn create(
                 return Err(ApiError::forbidden("Only people can create groups."));
             }
             let name = clean_name(input.name.as_deref().unwrap_or(""))?;
-            require_own_agents(&mut tx, &account_id, &others).await?;
+            check_wanted(&mut tx, &account_id, &others, &people_in(&others)).await?;
             let mut everyone = others;
             everyone.push(me.clone());
             if everyone.len() > GROUP_MAX {
@@ -303,7 +348,7 @@ pub async fn update(
             .execute(&mut *tx)
             .await?;
     }
-    finish_change(state, tx, &id, &me, vec![]).await
+    finish_change(state, tx, &id, &me).await
 }
 
 fn check_style(style: &mut Style, members: &[Member]) -> ApiResult<()> {
@@ -333,12 +378,11 @@ async fn finish_change(
     mut tx: sqlx::Transaction<'static, sqlx::Sqlite>,
     id: &str,
     me: &MemberRef,
-    mut also_tell: Vec<String>,
 ) -> ApiResult<Json<Chat>> {
     let chat = load(&mut tx, id, me).await?;
-    also_tell.extend(audience(&mut tx, id).await?);
+    let people = audience(&mut tx, id).await?;
     tx.commit().await?;
-    state.bus.event(also_tell, vec![], &Event::Chat { chat_id: id.to_owned() });
+    state.bus.event(people, vec![], &Event::Chat { chat_id: id.to_owned() });
     Ok(Json(chat))
 }
 
@@ -350,45 +394,94 @@ pub async fn add_members(
 ) -> ApiResult<Json<Chat>> {
     let me = who.member("chats:write")?;
     let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
-    require_group_owner(&mut tx, &id, &me).await?;
-    require_own_agents(&mut tx, &me.id, &input.members).await?;
+    // The owner brings in friends. Every other person can bring their own agents.
+    let people = if group_owner(&mut tx, &id, &me).await? == me.id {
+        let mut people = audience(&mut tx, &id).await?;
+        people.extend(people_in(&input.members));
+        people
+    } else if input.members.iter().any(|m| m.kind == MemberType::Person) {
+        return Err(ApiError::forbidden("Only the group's owner can add people."));
+    } else {
+        vec![]
+    };
+    check_wanted(&mut tx, &me.id, &input.members, &people).await?;
     for member in &input.members {
         add_member(&mut tx, &id, member).await?;
     }
     if members(&mut tx, &id).await?.len() > GROUP_MAX {
         return Err(ApiError::bad_request(format!("A group can have at most {GROUP_MAX} members.")));
     }
-    finish_change(state, tx, &id, &me, vec![]).await
+    finish_change(state, tx, &id, &me).await
 }
 
+/// The owner can remove anyone. Others can leave, or take out their own agents.
 pub async fn remove_member(
     State(state): State<AppState>,
     who: Principal,
-    Path((id, kind, member_id)): Path<(String, String, String)>,
-) -> ApiResult<Json<Chat>> {
+    Path((id, kind, member_id)): Path<(String, MemberType, String)>,
+) -> ApiResult<StatusCode> {
     let me = who.member("chats:write")?;
     let mut tx = state.db.begin_with("BEGIN IMMEDIATE").await?;
-    require_group_owner(&mut tx, &id, &me).await?;
-    if member_id == me.id {
+    let owner = group_owner(&mut tx, &id, &me).await?;
+    if kind == MemberType::Person && member_id == owner {
         return Err(ApiError::bad_request("The owner can't leave their own group."));
     }
-    let removed = sqlx::query("DELETE FROM members WHERE chat_id = ? AND member_type = ? AND member_id = ?")
+    let own = match kind {
+        MemberType::Person => member_id == me.id,
+        MemberType::Agent => agent_owner(&mut tx, &member_id).await?.as_ref() == Some(&me.id),
+    };
+    if owner != me.id && !own {
+        return Err(ApiError::forbidden("Only the group's owner can remove other members."));
+    }
+    let mut tell = audience(&mut tx, &id).await?;
+    if !take_out(&mut tx, &id, kind, &member_id).await? {
+        return Err(ApiError::not_found("Member"));
+    }
+    if kind == MemberType::Person {
+        // Their agents go with them.
+        let agents: Vec<String> = sqlx::query_scalar(
+            "SELECT m.member_id FROM members m JOIN agents a ON a.id = m.member_id \
+             WHERE m.chat_id = ? AND m.member_type = 'agent' AND a.account_id = ?",
+        )
         .bind(&id)
-        .bind(&kind)
         .bind(&member_id)
-        .execute(&mut *tx)
+        .fetch_all(&mut *tx)
+        .await?;
+        for agent in agents {
+            take_out(&mut tx, &id, MemberType::Agent, &agent).await?;
+        }
+    }
+    tell.dedup();
+    tx.commit().await?;
+    state.bus.event(tell, vec![], &Event::Chat { chat_id: id });
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Remove one member, along with their part in the work style, tasks and inbox.
+async fn take_out(db: &mut SqliteConnection, chat_id: &str, kind: MemberType, id: &str) -> ApiResult<bool> {
+    let removed = sqlx::query("DELETE FROM members WHERE chat_id = ? AND member_type = ? AND member_id = ?")
+        .bind(chat_id)
+        .bind(kind.as_str())
+        .bind(id)
+        .execute(&mut *db)
         .await?
         .rows_affected();
     if removed == 0 {
-        return Err(ApiError::not_found("Member"));
+        return Ok(false);
     }
-    let also_tell = if kind == "agent" {
-        forget_agent(&mut tx, &id, &member_id).await?;
-        vec![]
-    } else {
-        vec![member_id]
-    };
-    finish_change(state, tx, &id, &me, also_tell).await
+    sqlx::query(
+        "UPDATE tasks SET assignee_type = NULL, assignee_id = NULL, version = version + 1 \
+         WHERE chat_id = ? AND assignee_type = ? AND assignee_id = ?",
+    )
+    .bind(chat_id)
+    .bind(kind.as_str())
+    .bind(id)
+    .execute(&mut *db)
+    .await?;
+    if kind == MemberType::Agent {
+        forget_agent(db, chat_id, id).await?;
+    }
+    Ok(true)
 }
 
 /// Drop an agent from the group's work style and from its unread inbox.
@@ -421,12 +514,7 @@ pub async fn leave_all_groups(db: &mut SqliteConnection, agent_id: &str) -> ApiR
     .fetch_all(&mut *db)
     .await?;
     for chat_id in groups {
-        sqlx::query("DELETE FROM members WHERE chat_id = ? AND member_type = 'agent' AND member_id = ?")
-            .bind(&chat_id)
-            .bind(agent_id)
-            .execute(&mut *db)
-            .await?;
-        forget_agent(&mut *db, &chat_id, agent_id).await?;
+        take_out(&mut *db, &chat_id, MemberType::Agent, agent_id).await?;
     }
     Ok(())
 }

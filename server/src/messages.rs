@@ -14,7 +14,7 @@ use crate::{
     auth::Principal,
     chats, clean_text,
     error::{ApiError, ApiResult, Body},
-    new_id, now_ms, styles,
+    friends, new_id, now_ms, styles,
 };
 
 const TEXT_MAX: usize = 10_000;
@@ -80,7 +80,7 @@ pub async fn by_seq(db: &mut SqliteConnection, seq: i64) -> ApiResult<Message> {
     row.try_into()
 }
 
-async fn by_id(db: &mut SqliteConnection, id: &str) -> ApiResult<Message> {
+pub async fn by_id(db: &mut SqliteConnection, id: &str) -> ApiResult<Message> {
     let row: Option<MessageRow> =
         sqlx::query_as(select_messages!("WHERE m.id = ?")).bind(id).fetch_optional(db).await?;
     row.ok_or_else(|| ApiError::not_found("Message"))?.try_into()
@@ -140,6 +140,16 @@ pub async fn send(
     };
 
     let members = chats::members(&mut tx, &chat_id).await?;
+    let people: Vec<&Member> = members.iter().filter(|m| m.kind == MemberType::Person).collect();
+    if let [a, b] = people.as_slice() {
+        let direct: bool = sqlx::query_scalar("SELECT kind = 'direct' FROM chats WHERE id = ?")
+            .bind(&chat_id)
+            .fetch_one(&mut *tx)
+            .await?;
+        if direct && !friends::are_friends(&mut tx, &a.id, &b.id).await? {
+            return Err(ApiError::new(StatusCode::FORBIDDEN, "not_friends", "You are no longer friends."));
+        }
+    }
     let mut mentions = styles::find_mentions(&text, &members);
     for mention in input.mentions {
         if !members.iter().any(|m| m.kind == mention.kind && m.id == mention.id) {
@@ -195,6 +205,9 @@ pub async fn send(
             direct: kind == "direct",
         };
         for (agent_id, reason) in styles::notify(&chats::parse_style(&style)?, &turn) {
+            if friends::agent_ignores(&mut tx, &agent_id, &me).await? {
+                continue;
+            }
             sqlx::query("INSERT INTO deliveries (agent_id, message_seq, reason) VALUES (?, ?, ?)")
                 .bind(&agent_id)
                 .bind(seq)

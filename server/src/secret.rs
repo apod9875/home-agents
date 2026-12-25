@@ -29,6 +29,11 @@ pub fn code() -> String {
     format!("{}-{}", &symbols[..4], &symbols[4..])
 }
 
+/// A code for an invite link. It lasts for days, so it is longer than the short codes.
+pub fn invite() -> String {
+    random_symbols(20)
+}
+
 /// Undo the usual typing differences before a code is looked up.
 pub fn normalize_code(input: &str) -> String {
     input

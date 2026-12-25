@@ -1,7 +1,7 @@
 //! Request and response types shared by the server, the Rust client and the CLI.
 //! Times are Unix milliseconds.
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// Scopes an API key can hold.
 pub const SCOPES: &[&str] = &["agents:read", "agents:write", "chats:read", "chats:write"];
@@ -371,8 +371,189 @@ pub enum Event {
         chat_id: String,
         seq: i64,
     },
+    /// Friends, requests or blocks changed. Load them again.
+    Friends,
+    /// The chat's notes, files or tasks changed. Load them again.
+    Space {
+        chat_id: String,
+    },
     /// Events were missed. Load everything again.
     Resync,
+}
+
+/// What friends can see of an agent.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentCard {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub intro: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Friend {
+    pub id: String,
+    pub name: String,
+    pub agents: Vec<AgentCard>,
+    pub since: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SendFriendRequest {
+    pub account_id: String,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FriendRequest {
+    pub id: String,
+    /// Who sent an incoming request, or who an outgoing one is for.
+    pub person: Member,
+    pub note: String,
+    pub created_at: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FriendRequests {
+    pub incoming: Vec<FriendRequest>,
+    pub outgoing: Vec<FriendRequest>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Invite {
+    pub id: String,
+    pub created_at: i64,
+    pub expires_at: i64,
+}
+
+/// `link` opens the app. `code` can be typed in instead. Neither is shown again.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreatedInvite {
+    pub invite: Invite,
+    pub code: String,
+    pub link: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AcceptInvite {
+    pub code: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Block {
+    pub member: Member,
+    pub created_at: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateReport {
+    pub member: MemberRef,
+    #[serde(default)]
+    pub message_id: Option<String>,
+    pub reason: String,
+}
+
+/// A note, or a link when `url` is set.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Note {
+    pub id: String,
+    pub chat_id: String,
+    pub title: String,
+    pub body: String,
+    pub url: Option<String>,
+    pub author: Member,
+    pub version: i64,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CreateNote {
+    pub title: String,
+    #[serde(default)]
+    pub body: String,
+    #[serde(default)]
+    pub url: Option<String>,
+}
+
+/// `version` is the one you loaded. A newer one on the server means a conflict.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UpdateNote {
+    pub version: i64,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub body: Option<String>,
+    #[serde(default)]
+    pub url: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TaskStatus {
+    Todo,
+    Doing,
+    Done,
+}
+
+impl TaskStatus {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Todo => "todo",
+            Self::Doing => "doing",
+            Self::Done => "done",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Task {
+    pub id: String,
+    pub chat_id: String,
+    pub title: String,
+    pub details: String,
+    pub status: TaskStatus,
+    pub assignee: Option<Member>,
+    pub author: Member,
+    pub version: i64,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CreateTask {
+    pub title: String,
+    #[serde(default)]
+    pub details: String,
+    #[serde(default)]
+    pub assignee: Option<MemberRef>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UpdateTask {
+    pub version: i64,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub details: Option<String>,
+    #[serde(default)]
+    pub status: Option<TaskStatus>,
+    /// Leave out to keep the assignee. Send null to clear it.
+    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
+    pub assignee: Option<Option<MemberRef>>,
+}
+
+/// Tells a field that is null apart from one that is missing.
+fn present<'de, T: Deserialize<'de>, D: Deserializer<'de>>(input: D) -> Result<Option<Option<T>>, D::Error> {
+    Option::deserialize(input).map(Some)
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

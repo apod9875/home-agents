@@ -312,7 +312,11 @@ async fn agents_leave_groups_and_their_work_style_follows() {
     let style = json!({"style": {"type": "coordinator", "lead": a}});
     server.call(Method::PATCH, &path, &owner, Some(style.clone())).await;
     server.say(&owner, &chat, "work").await;
-    let (_, group) = server.delete(&format!("{path}/members/agent/{a}"), &owner).await;
+    let task = json!({"title": "Build it", "assignee": agent(&a)});
+    assert_eq!(server.post(&format!("{path}/tasks"), &owner, task).await.0, StatusCode::CREATED);
+    assert_eq!(server.delete(&format!("{path}/members/agent/{a}"), &owner).await.0, StatusCode::NO_CONTENT);
+    let (_, group) = server.get(&path, &owner).await;
+    assert_eq!(server.get(&format!("{path}/tasks"), &owner).await.1[0]["assignee"], Value::Null);
     assert_eq!(group["style"]["type"], "on_call");
     assert_eq!(server.inbox(&a_token, "").await["items"], json!([]));
     assert_eq!(server.get(&path, &a_token).await.0, StatusCode::NOT_FOUND);
