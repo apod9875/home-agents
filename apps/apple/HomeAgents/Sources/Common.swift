@@ -11,7 +11,7 @@ final class Runner {
     var busy = false
     var error: Failure?
 
-    func run(onDone: @escaping @MainActor () -> Void = {}, _ work: @escaping () async throws(Failure) -> Void) {
+    func run(onDone: @escaping @MainActor () -> Void = {}, _ work: @escaping () async throws -> Void) {
         if busy { return }
         busy = true
         error = nil
@@ -20,7 +20,7 @@ final class Runner {
                 try await work()
                 onDone()
             } catch {
-                self.error = error
+                self.error = Failure(error)
             }
             busy = false
         }
