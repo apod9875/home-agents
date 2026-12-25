@@ -1,9 +1,8 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 // The Android app's screens. Everything else is in :core, which needs no Android.
+// AGP 9 compiles Kotlin itself, so the kotlin-android plugin is gone; the Compose
+// compiler plugin stays, and it aligns the built-in Kotlin to our version.
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -37,12 +36,6 @@ android {
     // Lint findings are read from CI and fixed, but they never block the build here.
     lint {
         abortOnError = false
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_17
     }
 }
 
