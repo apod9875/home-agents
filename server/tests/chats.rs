@@ -88,6 +88,7 @@ async fn msg_1_7_8_direct_chat_is_live_in_both_directions() {
     assert_eq!(next_event(&mut app).await.unwrap()["message"]["text"], "Hello **there**");
 
     server.say(&token, &chat, "Hi!").await;
+    assert_eq!(next_event(&mut app).await.unwrap()["type"], "work", "the agent has the request");
     let event = next_event(&mut app).await.unwrap();
     assert_eq!(event["type"], "message");
     assert_eq!(event["message"]["sender"]["name"], "Builder");
