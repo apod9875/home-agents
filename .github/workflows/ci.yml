@@ -78,9 +78,9 @@ jobs:
           retention-days: 7
 
   # Builds the installer, installs it, and drives the installed app.
-  android-core:
+  android:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,9 +93,43 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('apps/android/**/*.gradle.kts', 'apps/android/gradle/**') }}
+      # :core tests run against the real server binary.
       - run: cargo build --locked -p ha-server
-      - run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew check --console=plain
+      - run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew check assembleDebug --console=plain
         working-directory: apps/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: home-agents-apk
+          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  # Generates the Xcode project and builds the iOS and macOS apps over the shared kit.
+  apple-app:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/apple
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build the iOS app
+        run: |
+          xcodebuild build \
+            -project HomeAgents.xcodeproj \
+            -scheme HomeAgents-iOS \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Build the macOS app
+        run: |
+          xcodebuild build \
+            -project HomeAgents.xcodeproj \
+            -scheme HomeAgents-macOS \
+            -destination 'generic/platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
 
   windows-app:
     runs-on: windows-latest
