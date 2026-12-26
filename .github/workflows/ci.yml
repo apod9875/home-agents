@@ -123,13 +123,25 @@ jobs:
             -scheme HomeAgents-iOS \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
-      - name: Build the macOS app
+      - name: Build the macOS app and package a DMG
         run: |
           xcodebuild build \
             -project HomeAgents.xcodeproj \
             -scheme HomeAgents-macOS \
-            -destination 'generic/platform=macOS' \
+            -configuration Release \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
+          app="build/Build/Products/Release/HomeAgents.app"
+          test -d "$app"
+          staging="$RUNNER_TEMP/dmg"
+          mkdir -p "$staging"
+          cp -R "$app" "$staging/"
+          hdiutil create -volname "Home Agents" -srcfolder "$staging" -ov -format UDZO "$RUNNER_TEMP/HomeAgents.dmg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: home-agents-dmg
+          path: ${{ runner.temp }}/HomeAgents.dmg
+          if-no-files-found: error
 
   windows-app:
     runs-on: windows-latest
