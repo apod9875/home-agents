@@ -57,3 +57,27 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         ENABLE_HARDENED_RUNTIME: YES
+
+  HomeAgents-iOSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: HomeAgentsUITests
+    dependencies:
+      - target: HomeAgents-iOS
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: ""
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.apod9875.homeagents.uitests
+        TEST_TARGET_NAME: HomeAgents-iOS
+
+schemes:
+  HomeAgents-iOS:
+    build:
+      targets:
+        HomeAgents-iOS: all
+        HomeAgents-iOSUITests: [test]
+    test:
+      targets:
+        - HomeAgents-iOSUITests
